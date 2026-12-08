@@ -6,6 +6,9 @@ data "aws_caller_identity" "me" {}
 
 locals {
   repo_root = abspath("${path.root}/../../..")
+  # Whether there is an OpenSubtitles key at all isn't secret (the key is):
+  # Terraform won't decide which resources exist from a sensitive value.
+  opensubtitles_on = nonsensitive(var.opensubtitles_api_key != "")
 }
 
 # ---- secrets, made here (kept in the encrypted, private state bucket) -------------------
@@ -27,7 +30,7 @@ resource "tls_private_key" "cdn" {
 }
 
 resource "aws_secretsmanager_secret" "s" {
-  for_each                = toset(concat(["internal", "origin-verify", "media-signing", "cdn-private-key"], var.opensubtitles_api_key == "" ? [] : ["opensubtitles"]))
+  for_each                = toset(concat(["internal", "origin-verify", "media-signing", "cdn-private-key"], local.opensubtitles_on ? ["opensubtitles"] : []))
   name_prefix             = "${var.name}/${each.key}-"
   recovery_window_in_days = 0 # the teardown workflow deletes them at once
 }
@@ -153,7 +156,7 @@ module "ecs" {
     ORIGIN_VERIFY_SECRET = aws_secretsmanager_secret.s["origin-verify"].arn
     MEDIA_SIGNING_KEY    = aws_secretsmanager_secret.s["media-signing"].arn
     CF_PRIVATE_KEY       = aws_secretsmanager_secret.s["cdn-private-key"].arn
-  }, var.opensubtitles_api_key == "" ? {} : { OPENSUBTITLES_API_KEY = aws_secretsmanager_secret.s["opensubtitles"].arn })
+  }, local.opensubtitles_on ? { OPENSUBTITLES_API_KEY = aws_secretsmanager_secret.s["opensubtitles"].arn } : {})
 }
 
 module "pipeline" {
