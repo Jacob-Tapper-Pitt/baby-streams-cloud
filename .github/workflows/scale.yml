@@ -1,0 +1,43 @@
+# Turn the expensive parts on and off without a deploy (RFC 0001): the AI
+# service (llm: FastAPI + vLLM, about $0.40 an hour per task) and the
+# worker's ceiling. Terraform leaves these alone afterwards.
+name: scale
+on:
+  workflow_dispatch:
+    inputs:
+      llm:
+        description: 'The AI service'
+        type: choice
+        options: ['off', 'on (1 task, up to 2)']
+        default: 'off'
+      worker_max:
+        description: 'The most worker tasks (0 stops conversions and jobs)'
+        type: choice
+        options: ['2', '1', '0']
+        default: '2'
+permissions:
+  id-token: write
+  contents: read
+env:
+  AWS_REGION: us-east-1
+jobs:
+  scale:
+    runs-on: ubuntu-latest
+    environment: aws
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: scale
+        shell: bash
+        run: |
+          set -e
+          if [ "${{ inputs.llm }}" = "off" ]; then MIN=0; MAX=0; else MIN=1; MAX=2; fi
+          aws application-autoscaling register-scalable-target --service-namespace ecs --resource-id service/bs/llm \
+            --scalable-dimension ecs:service:DesiredCount --min-capacity $MIN --max-capacity $MAX
+          aws ecs update-service --cluster bs --service llm --desired-count $MIN > /dev/null
+          aws application-autoscaling register-scalable-target --service-namespace ecs --resource-id service/bs/worker \
+            --scalable-dimension ecs:service:DesiredCount --min-capacity 0 --max-capacity ${{ inputs.worker_max }}
+          echo "### The AI service: ${{ inputs.llm }}. Workers: up to ${{ inputs.worker_max }}." >> "$GITHUB_STEP_SUMMARY"
+          [ $MIN -gt 0 ] && echo "The model takes several minutes to download and load before chat translation uses it." >> "$GITHUB_STEP_SUMMARY" || true

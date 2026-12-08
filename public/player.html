@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+<meta name="theme-color" content="#16152A" />
+<meta name="referrer" content="no-referrer" />
+<title>Baby Streams</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="manifest" href="manifest.json" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/player.css" />
+<link rel="stylesheet" href="css/cats.css" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
+</head>
+<body class="player-page">
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2.5l2.1 7.4 7.4 2.1-7.4 2.1L12 21.5l-2.1-7.4L2.5 12l7.4-2.1z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.4"/><rect x="13.5" y="5" width="4" height="14" rx="1.4"/></symbol>
+  <symbol id="i-back10" viewBox="0 0 24 24"><path d="M12 5V2L7.5 6 12 10V7a6 6 0 1 1-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="16.3" text-anchor="middle" font-size="6.6" font-weight="700" fill="currentColor" font-family="system-ui,sans-serif">10</text></symbol>
+  <symbol id="i-fwd10" viewBox="0 0 24 24"><path d="M12 5V2l4.5 4L12 10V7a6 6 0 1 0 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="16.3" text-anchor="middle" font-size="6.6" font-weight="700" fill="currentColor" font-family="system-ui,sans-serif">10</text></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-vol-off" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-cc" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.4 10.2a2.3 2.3 0 1 0 0 3.6M17 10.2a2.3 2.3 0 1 0 0 3.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5.5h14a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-6.5L8 20.5V17H5a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-theater" viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="11" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-theater-exit" viewBox="0 0 24 24"><rect x="5" y="7.5" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-fs" viewBox="0 0 24 24"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9m6 0h3.5A1.5 1.5 0 0 1 20 5.5V9m0 6v3.5a1.5 1.5 0 0 1-1.5 1.5H15m-6 0H5.5A1.5 1.5 0 0 1 4 18.5V15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-fs-exit" viewBox="0 0 24 24"><path d="M9 4v3.5A1.5 1.5 0 0 1 7.5 9H4m11-5v3.5A1.5 1.5 0 0 0 16.5 9H20m0 6h-3.5a1.5 1.5 0 0 0-1.5 1.5V20M4 15h3.5A1.5 1.5 0 0 1 9 16.5V20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 6.4v11.2a.8.8 0 0 0 1.25.66L15.5 12.7a.8.8 0 0 0 0-1.4L7.25 5.74A.8.8 0 0 0 6 6.4z"/><rect x="16.5" y="5.5" width="2.6" height="13" rx="1"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.3s-7.8-4.6-7.8-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.8 2.7c0 5.8-7.8 10.4-7.8 10.4z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4.5 11.3L19.6 4.6a.6.6 0 0 1 .8.8l-6.7 15.1a.6.6 0 0 1-1.1-.06L10.9 13.1 3.56 11.4a.6.6 0 0 1-.06-1.1z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11m0-11l-11 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5l1.6 1.2-1.8 3.1-1.9-.7a7 7 0 0 1-1.7 1l-.3 2h-3.6l-.3-2a7 7 0 0 1-1.7-1l-1.9.7-1.8-3.1 1.6-1.2a7 7 0 0 1 0-3l-1.6-1.2 1.8-3.1 1.9.7a7 7 0 0 1 1.7-1l.3-2h3.6l.3 2a7 7 0 0 1 1.7 1l1.9-.7 1.8 3.1-1.6 1.2a7 7 0 0 1 0 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M7 14l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 5v14M16 5v14M3.5 9.5H8M3.5 14.5H8M16 9.5h4.5M16 14.5h4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5v3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-reply" viewBox="0 0 24 24"><path d="M10 8L5 12.5 10 17M5.5 12.5H14a5 5 0 0 1 5 5V19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 20h6M12 16.5V20M12 13V8M9.5 10.5L12 8l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.7" fill="currentColor"/><path d="M5 17l4.5-4.5 3 3 2.5-2.5L19 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 14h2v2h-2zM18 14h2v2h-2zM16 16h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z" fill="currentColor"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 5v4h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M7 6v12M18 6l-8 6 8 6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-pip" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="12" y="11.5" width="7" height="5.5" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3.5l2.2 2.2a1.4 1.4 0 0 1 0 2l-1.3 1.3a11 11 0 0 0 7.5 7.5l1.3-1.3a1.4 1.4 0 0 1 2 0l2.2 2.2a1.4 1.4 0 0 1 0 2l-1.2 1.2c-.9.9-2.2 1.2-3.4.8A17 17 0 0 1 3.6 8.1c-.4-1.2-.1-2.5.8-3.4l1.2-1.2a1.4 1.4 0 0 1 2 0z" fill="currentColor"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 10.5l5-3v9l-5-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c2 0 3.2 1 4.4 2.8l2.2 3.4C14.3 15 15.5 16 17.5 16H21M3 17h3.5c1.2 0 2.1-.4 2.9-1.1M14.6 8.1C15.4 7.4 16.3 7 17.5 7H21M18 4l3 3-3 3M18 13l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H5a1 1 0 0 1-1-1v-4zM20 15h-3v5h2a1 1 0 0 0 1-1v-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 3.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M12 4v3M5 12a7 7 0 1 0 7-7M9 4h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 17h3M12 17h7M14 4.5v5M8 14.5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM19 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9" r="1.4" fill="currentColor"/><circle cx="15" cy="15" r="1.4" fill="currentColor"/><circle cx="15" cy="9" r="1.4" fill="currentColor"/><circle cx="9" cy="15" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <div class="banner" id="browserBanner" role="status" hidden>
+    <span id="browserBannerText"></span>
+    <button type="button" class="icon-btn small" id="browserBannerClose" data-i18n-label="dismiss"><svg class="i"><use href="#i-close"/></svg></button>
+  </div>
+
+  <canvas id="bgParticles" aria-hidden="true"></canvas>
+  <div class="mode-request" id="modeRequest" role="alertdialog" aria-live="assertive" hidden>
+    <span class="mr-text" id="modeRequestText"></span>
+    <button type="button" class="btn small primary" id="modeRequestYes" data-i18n="modeSwitch">Switch</button>
+    <button type="button" class="btn small ghost" id="modeRequestNo" data-i18n="modeNotNow">Not now</button>
+  </div>
+  <header class="topbar">
+    <a class="brand" id="brandLink" href="index.html">
+      <svg class="brand-mark" aria-hidden="true"><use href="#i-sparkle"/></svg>
+      <span class="brand-name">Baby Streams</span>
+    </a>
+    <!-- The room's modes (spec 22.3, D-154). -->
+    <nav class="mode-pill" id="modePill" role="tablist" data-i18n-label="modes">
+      <span class="mode-slider" aria-hidden="true"></span>
+      <button type="button" role="tab" data-mode="cinema" aria-selected="true"><svg class="i"><use href="#i-film"/></svg><span data-i18n="mode_cinema">Cinema</span></button>
+      <button type="button" role="tab" data-mode="play" aria-selected="false"><svg class="i"><use href="#i-dice"/></svg><span data-i18n="mode_play">Play</span></button>
+      <button type="button" role="tab" data-mode="learn" aria-selected="false"><svg class="i"><use href="#i-book"/></svg><span data-i18n="mode_learn">Learn</span></button>
+    </nav>
+    <div class="topbar-actions">
+      <button type="button" class="pill-btn accent" id="inviteBtn" hidden>
+        <svg class="i"><use href="#i-link"/></svg><span data-i18n="invite">Invite</span>
+      </button>
+      <button type="button" class="pill-btn" id="langToggle" data-i18n="langToggle">中文</button>
+      <button type="button" class="icon-btn" id="settingsBtn" data-i18n-label="settings"><svg class="i"><use href="#i-gear"/></svg></button>
+    </div>
+  </header>
+
+  <main class="watch" id="watch">
+    <section class="primary">
+      <div class="player" id="player" data-phase="joining" tabindex="-1">
+        <video id="video" playsinline webkit-playsinline preload="metadata" x-webkit-airplay="allow"></video>
+        <canvas class="freeze-frame" id="freezeFrame" aria-hidden="true" hidden></canvas>
+
+        <div class="gesture-layer" id="gestureLayer" aria-hidden="true"></div>
+        <div class="ripple ripple-left" id="rippleLeft" aria-hidden="true"><svg class="i"><use href="#i-back10"/></svg></div>
+        <div class="ripple ripple-right" id="rippleRight" aria-hidden="true"><svg class="i"><use href="#i-fwd10"/></svg></div>
+
+        <div class="sub-ass" id="subAss" aria-hidden="true"></div>
+        <div class="sub-layer" id="subLayer" aria-live="off">
+          <div class="sub-line sub-secondary" id="subSecondary"></div>
+          <div class="sub-line sub-primary" id="subPrimary"></div>
+        </div>
+        <div class="spinner" id="spinner" aria-hidden="true"></div>
+        <div class="stats" id="stats" hidden>
+          <div class="stats-head"><span data-i18n="stats_title">Stats</span>
+            <button type="button" class="stats-btn" id="statsCopy" data-i18n="stats_copy">Copy</button>
+            <button type="button" class="stats-btn" id="statsClose" data-i18n-label="close">×</button></div>
+          <pre id="statsText"></pre>
+        </div>
+        <div class="osd" id="osd" role="status" aria-live="polite"></div>
+        <div class="reaction-layer" id="reactionLayer" aria-hidden="true"></div>
+        <div class="float-chat" id="floatChat" aria-hidden="true"></div>
+
+        <button type="button" class="unmute-pill" id="unmutePill" hidden>
+          <svg class="i"><use href="#i-vol-off"/></svg><span data-i18n="tapForSound">Tap for sound</span>
+        </button>
+
+        <div class="plan-banner" id="planBanner" role="status" hidden></div>
+        <!-- A pasted link that stopped working (D-134): the host pastes a fresh one. -->
+        <div class="link-expired" id="linkExpired" role="alertdialog" hidden>
+          <p class="le-title" data-i18n="linkExpiredTitle">This link has stopped working</p>
+          <p class="le-hint" data-i18n="linkExpiredHint">Links like this often expire. Paste a fresh address for the same video and you’ll both carry on from here, with its subtitles.</p>
+          <form class="le-form" id="linkExpiredForm">
+            <input class="set-input" id="linkExpiredUrl" type="url" inputmode="url" autocomplete="off" data-i18n-placeholder="linkExpiredPlaceholder" />
+            <button type="submit" class="btn small primary" data-i18n="linkReplace">Replace</button>
+          </form>
+          <p class="le-msg" id="linkExpiredMsg" role="status"></p>
+        </div>
+        <div class="call-incoming" id="callIncoming" role="alertdialog" hidden>
+          <span id="callIncomingText"></span>
+          <div class="call-incoming-actions">
+            <button type="button" class="btn small primary" id="callAnswer" data-i18n="callAnswer">Answer</button>
+            <button type="button" class="btn small" id="callAnswerVideo" data-i18n="callAnswerVideo">With video</button>
+            <button type="button" class="btn small ghost" id="callDecline" data-i18n="callDecline">Decline</button>
+          </div>
+        </div>
+        <button type="button" class="skip-btn" id="skipBtn" hidden></button>
+        <div class="share-bar" id="shareBar" role="status" hidden>
+          <span class="share-dot" aria-hidden="true"></span>
+          <span class="share-text" id="shareText"></span>
+          <button type="button" class="btn small danger" id="shareStop" data-i18n="stopSharing">Stop sharing</button>
+        </div>
+        <div class="upnext-card" id="upnextCard" role="status" hidden>
+          <span class="upnext-text" id="upnextText"></span>
+          <span class="upnext-title" id="upnextTitle"></span>
+          <div class="upnext-actions">
+            <button type="button" class="btn small primary needs-host" id="upnextNow" data-i18n="playNow">Play now</button>
+            <button type="button" class="btn small needs-host" id="upnextCancel" data-i18n="upnextCancel">Cancel</button>
+          </div>
+        </div>
+
+        <div class="cover" id="cover">
+          <div class="cover-card" id="coverCard">
+            <div class="cover-spark" aria-hidden="true"><svg><use href="#i-sparkle"/></svg></div>
+            <div class="cover-cats" id="coverCats" aria-hidden="true"></div>
+            <p class="cover-title" id="coverTitle" data-i18n="joining">Joining the room…</p>
+            <p class="cover-sub" id="coverSub"></p>
+            <div class="cover-actions" id="coverActions"></div>
+          </div>
+        </div>
+
+        <button type="button" class="big-play" id="startBtn" hidden>
+          <span class="big-play-disc"><svg class="i"><use href="#i-play"/></svg></span>
+          <span class="big-play-text" id="startBtnText" data-i18n="tapToWatch">Tap to start watching</span>
+          <span class="big-play-sub" id="startBtnSub"></span>
+        </button>
+
+        <div class="controls" id="controls">
+          <div class="timeline" id="timeline" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" data-i18n-label="seekBar">
+            <div class="tl-track">
+              <div class="tl-buffered" id="tlBuffered"></div>
+                <div class="tl-segments" id="tlSegments" aria-hidden="true"></div>
+              <div class="tl-played" id="tlPlayed"></div>
+              <div class="tl-peer" id="tlPeer" hidden></div>
+            </div>
+            <div class="tl-thumb" id="tlThumb"></div>
+            <div class="tl-tip" id="tlTip">0:00</div>
+          </div>
+          <div class="ctl-row">
+            <div class="ctl-group">
+              <button type="button" class="ctl" id="playBtn" data-i18n-label="play"><svg class="i"><use href="#i-play"/></svg></button>
+              <button type="button" class="ctl needs-control" id="back10Btn" data-i18n-label="back10"><svg class="i"><use href="#i-back10"/></svg></button>
+              <button type="button" class="ctl needs-control" id="fwd10Btn" data-i18n-label="fwd10"><svg class="i"><use href="#i-fwd10"/></svg></button>
+              <button type="button" class="ctl series-only needs-host" id="nextBtn" data-i18n-label="nextEpisode" hidden><svg class="i"><use href="#i-next"/></svg></button>
+              <div class="volume">
+                <button type="button" class="ctl" id="muteBtn" data-i18n-label="mute"><svg class="i"><use href="#i-vol"/></svg></button>
+                <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.02" value="1" data-i18n-label="volume" />
+              </div>
+              <div class="time" id="timeReadout"><span id="timeCur">0:00</span><span class="time-sep">/</span><span id="timeDur">0:00</span></div>
+            </div>
+            <div class="ctl-group">
+              <button type="button" class="sync-chip" id="syncChip" hidden><span class="sync-dot"></span><span id="syncChipText"></span></button>
+              <button type="button" class="ctl" id="reactBtn" data-i18n-label="react"><svg class="i"><use href="#i-heart"/></svg></button>
+              <button type="button" class="quality-badge" id="qualityBtn" data-i18n-label="quality" hidden></button>
+              <button type="button" class="ctl needs-host" id="shareBtn" data-i18n-label="shareScreen" hidden><svg class="i"><use href="#i-screen"/></svg></button>
+              <button type="button" class="ctl" id="ccBtn" data-i18n-label="subtitles" aria-haspopup="dialog" aria-expanded="false"><svg class="i"><use href="#i-cc"/></svg></button>
+              <button type="button" class="ctl overlay-only" id="chatToggleBtn" data-i18n-label="chat"><svg class="i"><use href="#i-chat"/></svg><span class="badge" id="chatBadge" hidden>0</span></button>
+              <button type="button" class="ctl wide-only" id="theaterBtn" data-i18n-label="theater"><svg class="i"><use href="#i-theater"/></svg></button>
+              <button type="button" class="ctl" id="pipBtn" data-i18n-label="pip" hidden><svg class="i"><use href="#i-pip"/></svg></button>
+              <button type="button" class="ctl" id="fsBtn" data-i18n-label="fullscreen"><svg class="i"><use href="#i-fs"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu" id="variantMenu" role="menu" hidden>
+          <p class="menu-title" data-i18n="subtitlesMenu">Subtitles &amp; audio</p>
+          <div id="variantMenuItems"></div>
+        </div>
+
+        <div class="reaction-picker" id="reactionPicker" hidden>
+          <button type="button" data-react="heart" aria-label="Heart"><svg class="i"><use href="#i-heart"/></svg></button>
+          <button type="button" data-react="laugh" aria-label="Laugh">😂</button>
+          <button type="button" data-react="wow" aria-label="Wow">😮</button>
+          <button type="button" data-react="cry" aria-label="Cry">😭</button>
+        </div>
+
+        <!-- Chat drawer used when the player fills the screen (full screen
+             or a phone held sideways). Same messages as the side panel. -->
+        <div class="drawer" id="chatDrawer" hidden>
+          <div class="drawer-head">
+            <span data-i18n="chat">Chat</span>
+            <button type="button" class="icon-btn small" id="drawerClose" data-i18n-label="dismiss"><svg class="i"><use href="#i-close"/></svg></button>
+          </div>
+          <div class="drawer-slot" id="drawerSlot"></div>
+        </div>
+      </div>
+
+      <!-- The modes' stage: Learn and Play (spec 23). -->
+      <div class="mode-stage" id="modeStage" hidden>
+        <div class="ms-glow" aria-hidden="true"></div>
+        <!-- Learn (spec 23.6, D-201): each other's language, from the first word. -->
+        <div class="learn-stage" id="learnStage">
+          <section class="ln-setup" id="lnSetup" hidden>
+            <h2 data-i18n="lnWelcome">Learn each other’s language</h2>
+            <p class="pc-sub" data-i18n="lnWelcomeSub">From the very first word, a few minutes a day — with words from your own chats, drawings and places.</p>
+            <div class="pc-opts"><span class="pc-label" data-i18n="lnImLearning">I’m learning</span><div class="pc-chips" id="lnTargets"><button type="button" class="chip" data-t="zh">中文 Chinese</button><button type="button" class="chip" data-t="en">English 英文</button></div></div>
+            <div class="pc-opts"><span class="pc-label" data-i18n="lnPerDay">New words a day</span><div class="pc-chips" id="lnPer"><button type="button" class="chip" data-n="5">5</button><button type="button" class="chip on" data-n="10">10</button><button type="button" class="chip" data-n="20">20</button></div></div>
+            <button type="button" class="btn primary" id="lnBegin" data-i18n="lnBegin">Begin</button>
+          </section>
+          <section class="ln-dash" id="lnDash" hidden>
+            <div class="ln-cards">
+              <div class="ln-card by-host" id="lnCard_host"><span class="lnc-who"></span><span class="lnc-what"></span><span class="lnc-big"><b class="lnc-known"></b><small data-i18n="lnKnown">words known</small></span><span class="lnc-bar"><i></i></span><span class="lnc-row"><span class="lnc-due"></span><span class="lnc-streak"></span></span></div>
+              <div class="ln-card by-guest" id="lnCard_guest"><span class="lnc-who"></span><span class="lnc-what"></span><span class="lnc-big"><b class="lnc-known"></b><small data-i18n="lnKnown">words known</small></span><span class="lnc-bar"><i></i></span><span class="lnc-row"><span class="lnc-due"></span><span class="lnc-streak"></span></span></div>
+            </div>
+            <button type="button" class="btn primary ln-start" id="lnStart"></button>
+            <button type="button" class="btn ln-tones-btn" id="lnTonesBtn" hidden data-i18n="lnTonePractice">🎵 Tone practice</button>
+            <p class="pp-hint" id="lnDict" hidden data-i18n="lnDictLoading">The dictionary is downloading (once): words from your chats will appear here soon.</p>
+            <div class="ln-gift" id="lnGift">
+              <b class="lng-title" id="lngTitle"></b>
+              <div class="lng-form" id="lngForm"><input type="text" id="lngWord" maxlength="40" data-i18n-placeholder="lnGiftWord" placeholder="A word in your language" /><input type="text" id="lngMeaning" maxlength="120" data-i18n-placeholder="lnGiftMeaning" placeholder="Its meaning in theirs (or leave it: translated)" /><button type="button" class="btn small primary" id="lngSend" data-i18n="lnGiftSend">Send 🎁</button></div>
+              <span class="lng-sent" id="lngSent"></span><span class="lng-got" id="lngGot"></span><span class="lng-streak" id="lngStreak"></span>
+            </div>
+            <h3 class="ln-h" id="lnSugHead" hidden data-i18n="lnFromLife">From your life</h3>
+            <div class="ln-sugs" id="lnSugs"></div>
+            <div class="ln-add"><input type="text" id="lnAddW" maxlength="40" data-i18n-placeholder="lnAddWord" placeholder="A word to learn" /><input type="text" id="lnAddM" maxlength="120" data-i18n-placeholder="lnAddMeaning" placeholder="What it means (optional)" /><button type="button" class="btn small" id="lnAddBtn" data-i18n="dgAdd">Add</button></div>
+            <h3 class="ln-h" data-i18n="lnProgress">📈 The last eight weeks</h3>
+            <div class="ln-weeks" id="lnWeeks"><div class="lnw by-host" id="lnw_host"></div><div class="lnw by-guest" id="lnw_guest"></div></div>
+            <div class="ln-row" id="lnSpeakRow" hidden><span class="pp-hint" data-i18n="lnSpeakPractice">Speaking practice</span><button type="button" class="btn small" id="lnSpeakToggle"></button></div>
+            <button type="button" class="btn small ghost ln-settings" id="lnSettings" data-i18n="lnChange">Change what I learn</button>
+          </section>
+          <section class="ln-session" id="lnSession" hidden>
+            <div class="ln-top"><span class="ln-prog" id="lnProg"><i></i></span><span class="pp-hint" id="lnCount"></span><button type="button" class="icon-btn small" id="lnQuit" data-i18n-label="close"><svg class="i"><use href="#i-close"/></svg></button></div>
+            <div class="ln-front" id="lnFront"></div>
+            <button type="button" class="btn small ghost ln-say" id="lnSay">🔊</button>
+            <div class="ln-choices" id="lnChoices"></div>
+            <div class="ln-speak" id="lnSpeakBox" hidden>
+              <button type="button" class="ln-hold" id="lnHold" data-i18n="lnHold">🎙 Hold to say it</button>
+              <p class="ln-heard" id="lnHeard" aria-live="polite"></p>
+              <div class="tone-strip" id="lnToneStrip" hidden></div>
+              <div class="ln-speakmore" id="lnSpeakMore" hidden><span class="pp-hint" id="lnSpeakClose" data-i18n="lnClose">So close!</span><button type="button" class="btn small primary" id="lnTryAgain" data-i18n="lnTryAgain">🎙 Try again</button><button type="button" class="btn small" id="lnSaidRight" data-i18n="lnSaidRight">I said it right</button><button type="button" class="btn small ghost" id="lnSpeakGiveUp" data-i18n="lnAgain">Again</button></div>
+            </div>
+            <div class="ln-typerow" id="lnTypeRow" hidden><input type="text" id="lnType" autocomplete="off" autocapitalize="off" enterkeyhint="done" /><button type="button" class="btn primary" id="lnCheck" data-i18n="lnCheck">Check</button></div>
+            <div class="ln-feedback" id="lnFeedback" hidden></div>
+            <div class="ln-rate" id="lnRate" hidden><button type="button" class="btn" data-g="1" data-i18n="lnAgain">Again</button><button type="button" class="btn" data-g="2" data-i18n="lnHard">Hard</button><button type="button" class="btn" data-g="3" data-i18n="lnGood">Good</button><button type="button" class="btn" data-g="4" data-i18n="lnEasy">Easy</button></div>
+          </section>
+          <section class="ln-session ln-tonepractice" id="lnTonePractice" hidden>
+            <div class="ln-top"><span class="pp-hint" data-i18n="lnTonePracticeTitle">Which tone?</span><span class="pp-hint" id="ltpCount"></span><button type="button" class="icon-btn small" id="ltpQuit" data-i18n-label="close"><svg class="i"><use href="#i-close"/></svg></button></div>
+            <div class="ln-front"><button type="button" class="ln-listen" id="ltpPlay">🔊</button><span class="ln-word" id="ltpChar">?</span><span class="ln-read" id="ltpPy"></span></div>
+            <div class="ltp-tones" id="ltpTones"><button type="button" class="ln-choice" data-t="1"><span data-i18n="lnTone1">1st: high, level</span></button><button type="button" class="ln-choice" data-t="2"><span data-i18n="lnTone2">2nd: rising</span></button><button type="button" class="ln-choice" data-t="3"><span data-i18n="lnTone3">3rd: dipping</span></button><button type="button" class="ln-choice" data-t="4"><span data-i18n="lnTone4">4th: falling</span></button></div>
+            <p class="ln-heard" id="ltpVerdict"></p>
+            <div class="ln-speak" id="ltpSayBox" hidden><button type="button" class="ln-hold" id="ltpHold" data-i18n="lnSayItToo">🎙 Hold, and say it too</button><div class="tone-strip" id="ltpStrip" hidden></div></div>
+            <button type="button" class="btn primary" id="ltpNext" hidden data-i18n="wyrNext">Next</button>
+          </section>
+          <section class="ln-done" id="lnDone" hidden><span class="pe-score">🎉</span><p class="ln-done-text" id="lnDoneText"></p><button type="button" class="btn primary" id="lnBack" data-i18n="lnBack">Back</button></section>
+        </div>
+        
+        <!-- Play (spec 23.4, D-193): the shelf, a game, its end. -->
+        <div class="play-stage" id="playStage">
+          <canvas class="play-fx" id="playFx" aria-hidden="true"></canvas>
+          <section class="play-shelf" id="playShelf">
+            <div class="play-rivalry" id="playRivalry"></div>
+            <div class="play-parked" id="playParked" hidden></div>
+            <article class="play-daily" id="playDaily">
+              <div class="dq-head"><span class="dq-label" data-i18n="dqTitle">Today’s question</span><span class="dq-streak" id="dqStreak"></span></div>
+              <p class="dq-q" id="dqQ"></p><p class="dq-q-sub" id="dqQSub"></p>
+              <div class="dq-form" id="dqForm"><textarea id="dqInput" rows="2" maxlength="600" data-i18n-placeholder="dqPlaceholder" placeholder="Your answer — they’ll see it once they’ve answered too"></textarea><button type="button" class="btn primary" id="dqSend" data-i18n="kmSend">Send</button></div>
+              <p class="dq-state" id="dqState"></p>
+              <div class="dq-last" id="dqLast" hidden></div>
+            </article>
+            <div class="play-cards">
+              <article class="play-card" id="wyrCard">
+                <div class="pc-head"><span class="pc-emoji" aria-hidden="true">⚖️</span><div><h3 data-i18n="game_wyr">Would You Rather</h3><p class="pc-sub" data-i18n="game_wyr_sub">Pick in secret, then see if you match. Nine quick questions.</p></div><span class="pc-played" id="wyrPlayed"></span></div>
+                <div class="pc-opts"><span class="pc-label" data-i18n="wyrTopics">Topics</span><div class="pc-chips" id="wyrCats"></div></div>
+                <div class="pc-opts"><span class="pc-label" data-i18n="wyrLength">Length</span><div class="pc-chips" id="wyrRounds"><button type="button" class="chip" data-n="5">5</button><button type="button" class="chip on" data-n="9">9</button><button type="button" class="chip" data-n="15">15</button></div></div>
+                <button type="button" class="btn primary pc-go" id="wyrStart" data-i18n="playStart">Play</button>
+              </article>
+              <article class="play-card" id="drawCard">
+                <div class="pc-head"><span class="pc-emoji" aria-hidden="true">🎨</span><div><h3 data-i18n="game_draw">Draw & Guess</h3><p class="pc-sub" data-i18n="game_draw_sub">Take turns drawing a word for the other to guess — in either language.</p></div><span class="pc-played" id="drawPlayed"></span></div>
+                <div class="pc-opts"><span class="pc-label" data-i18n="dgWordsFrom">Words</span><div class="pc-chips" id="drawCats"></div></div>
+                <div class="pc-opts pc-row2"><span><span class="pc-label" data-i18n="dgTurnsEach">Turns each</span><span class="pc-chips" id="drawRounds"><button type="button" class="chip" data-n="1">1</button><button type="button" class="chip on" data-n="2">2</button><button type="button" class="chip" data-n="3">3</button></span></span>
+                  <span><span class="pc-label" data-i18n="dgSeconds">Seconds</span><span class="pc-chips" id="drawSecs"><button type="button" class="chip" data-n="60">60</button><button type="button" class="chip on" data-n="80">80</button><button type="button" class="chip" data-n="110">110</button></span></span></div>
+                <button type="button" class="btn primary pc-go" id="drawStart" data-i18n="playStart">Play</button>
+              </article>
+              <article class="play-card" id="canvasCard">
+                <div class="pc-head"><span class="pc-emoji" aria-hidden="true">🖍️</span><div><h3 data-i18n="game_canvas">Draw together</h3><p class="pc-sub" data-i18n="game_canvas_sub">One page, two pens: doodle at the same time, keep the good ones.</p></div></div>
+                <button type="button" class="btn ghost pc-go" id="canvasStart" data-i18n="dgOpenCanvas">Open the canvas</button>
+              </article>
+              <article class="play-card" id="knowCard">
+                <div class="pc-head"><span class="pc-emoji" aria-hidden="true">💞</span><div><h3 data-i18n="game_knowme">How Well Do You Know Me</h3><p class="pc-sub" data-i18n="game_knowme_sub">One answers about themselves, the other guesses. Then swap.</p></div></div>
+                <div class="pc-opts"><span class="pc-label" data-i18n="wyrTopics">Topics</span><div class="pc-chips" id="kmCats"></div></div>
+                <div class="pc-opts"><span class="pc-label" data-i18n="wyrLength">Questions</span><div class="pc-chips" id="kmRounds"><button type="button" class="chip" data-n="5">5</button><button type="button" class="chip on" data-n="9">9</button><button type="button" class="chip" data-n="12">12</button></div></div>
+                <button type="button" class="btn primary pc-go" id="kmStart" data-i18n="playStart">Play</button>
+              </article>
+              <article class="play-card" id="boardCard">
+                <div class="pc-head"><span class="pc-emoji" aria-hidden="true">⚫</span><div><h3 data-i18n="game_boards">Board games</h3><p class="pc-sub" data-i18n="game_boards_sub">Live, or a move whenever you like: set a game aside and come back to it.</p></div></div>
+                <div class="pc-opts"><span class="pc-label" data-i18n="bgGame">Game</span><div class="pc-chips" id="bgKinds"><button type="button" class="chip on" data-k="gomoku" data-i18n="game_gomoku">Gomoku</button><button type="button" class="chip" data-k="connect4" data-i18n="game_connect4">Connect Four</button><button type="button" class="chip" data-k="reversi" data-i18n="game_reversi">Reversi</button><button type="button" class="chip" data-k="chess" data-i18n="game_chess">Chess</button><button type="button" class="chip" data-k="xiangqi" data-i18n="game_xiangqi">Chinese chess</button></div></div>
+                <div class="pc-opts pc-row2"><span><span class="pc-label" data-i18n="bgWhoFirst">Who starts</span><span class="pc-chips" id="bgFirst"><button type="button" class="chip" data-f="me" data-i18n="bgMe">Me</button><button type="button" class="chip" data-f="you" data-i18n="bgYou">You</button><button type="button" class="chip on" data-f="random" data-i18n="bgRandom">Random</button></span></span>
+                  <span><span class="pc-label" data-i18n="bgClockLabel">Clock</span><span class="pc-chips" id="bgClockOpt"><button type="button" class="chip on" data-c="0" data-i18n="bgNoClock">None</button><button type="button" class="chip" data-c="3">3′</button><button type="button" class="chip" data-c="5">5′</button><button type="button" class="chip" data-c="10">10′</button><button type="button" class="chip" data-c="15">15′</button></span></span></div>
+                <button type="button" class="btn primary pc-go" id="bgStart" data-i18n="playStart">Play</button>
+              </article>
+            </div>
+          </section>
+          <section class="play-wyr" id="playWyr" hidden>
+            <div class="wyr-top"><span class="wyr-round" id="wyrRound"></span><span class="wyr-title" data-i18n="wyrAsk">Would you rather…</span><span class="wyr-sync" id="wyrSync"></span></div>
+            <div class="wyr-cards">
+              <button type="button" class="wyr-card" id="wyr_a"><span class="wc-main"></span><span class="wc-sub"></span><span class="wc-who"></span></button>
+              <span class="wyr-or" data-i18n="wyrOr">or</span>
+              <button type="button" class="wyr-card" id="wyr_b"><span class="wc-main"></span><span class="wc-sub"></span><span class="wc-who"></span></button>
+            </div>
+            <div class="wyr-foot"><span class="wyr-status" id="wyrStatus" aria-live="polite"></span>
+              <span class="wyr-acts"><button type="button" class="btn small ghost" id="wyrChange" hidden data-i18n="wyrChange">Change my mind</button><button type="button" class="btn small ghost" id="wyrWhy" hidden data-i18n="wyrWhy">Why? (ask in chat)</button><button type="button" class="btn small primary" id="wyrNext" hidden data-i18n="wyrNext">Next</button></span></div>
+          </section>
+          <section class="play-know" id="playKnow" hidden>
+            <div class="wyr-top"><span class="wyr-round" id="kmRound"></span><span class="km-who" id="kmWho"></span><span class="wyr-sync" id="kmSync"></span></div>
+            <div class="km-qbox"><p class="km-q" id="kmQ"></p><p class="km-q-sub" id="kmQSub"></p></div>
+            <div class="km-answers" id="kmAnswers"></div>
+            <div class="km-reveal" id="kmReveal" hidden></div>
+            <div class="wyr-foot"><span class="wyr-status" id="kmStatus" aria-live="polite"></span><span class="wyr-acts"><button type="button" class="btn small ghost" id="kmChange" hidden data-i18n="wyrChange">Change my mind</button><button type="button" class="btn small primary" id="kmNext" hidden data-i18n="wyrNext">Next</button></span></div>
+          </section>
+          <section class="play-board" id="playBoard" hidden>
+            <div class="bg-head"><span class="bg-player by-host" id="bgP_host"><span class="bgp-piece"></span><span class="bgp-name"></span><span class="bgp-count"></span><span class="bg-clock" id="bgClock_host"></span></span>
+              <span class="bg-title" id="bgTitle"></span>
+              <span class="bg-player by-guest" id="bgP_guest"><span class="bgp-piece"></span><span class="bgp-name"></span><span class="bgp-count"></span><span class="bg-clock" id="bgClock_guest"></span></span></div>
+            <span class="bg-clocks" id="bgClocks" hidden></span>
+            <p class="bg-status" id="bgStatus" aria-live="polite"></p>
+            <div class="bg-offer" id="bgOffer" hidden><span id="bgOfferText"></span><button type="button" class="btn small primary" id="bgYes" data-i18n="bgAccept">Accept</button><button type="button" class="btn small ghost" id="bgNo" data-i18n="bgDecline">Decline</button></div>
+            <div class="bg-boardwrap"><div class="bg-board" id="bgBoard"></div>
+              <div class="bg-promo" id="bgPromo" hidden><span data-i18n="bgPromoteTo">Promote to</span><button type="button" data-p="Q">♛</button><button type="button" data-p="R">♜</button><button type="button" data-p="B">♝</button><button type="button" data-p="N">♞</button></div></div>
+            <div class="bg-moves" id="bgMoves" hidden></div>
+            <div class="bg-acts"><button type="button" class="dg-tool" id="bgUndo" data-i18n="bgUndoAsk">Ask to undo</button><button type="button" class="dg-tool" id="bgDraw" data-i18n="bgDrawAsk">Offer a draw</button><button type="button" class="dg-tool ghost" id="bgResign" data-i18n="bgResign">Resign</button><button type="button" class="dg-tool ghost" id="bgAside" data-i18n="bgAside">Set aside</button></div>
+          </section>
+          <section class="play-draw" id="playDraw" hidden>
+            <div class="dg-top" id="dgTop"><span class="dg-turn" id="dgTurn"></span><span class="dg-scores"><span class="by-host" id="dgScoreHost"></span><span class="by-guest" id="dgScoreGuest"></span></span><span class="dg-timer" id="dgTimer"></span></div>
+            <div class="dg-wordline"><span class="dg-word" id="dgWord"></span><span class="dg-word-sub" id="dgWordSub"></span></div>
+            <div class="dg-boardwrap">
+              <canvas class="dg-canvas" id="dgCanvas" aria-label="Drawing"></canvas>
+              <div class="dg-over" id="dgChoose" hidden><span class="dg-over-title" data-i18n="dgPickWord">Pick a word to draw</span><div class="dg-offers" id="dgOffer"></div><span class="dg-over-sub" id="dgChooseTime"></span><span class="dg-over-sub" data-i18n="dgNoLetters">No letters or numbers in the drawing!</span></div>
+              <div class="dg-over" id="dgWait" hidden></div>
+              <div class="dg-over" id="dgReveal" hidden><span class="dg-reveal-word" id="dgRevealWord"></span><span class="dg-over-sub" id="dgRevealSub"></span><span class="dg-reveal-who" id="dgRevealWho"></span><button type="button" class="btn small primary" id="dgRevealNext"></button></div>
+              <span class="dg-close" id="dgClose" aria-live="polite"></span>
+            </div>
+            <div class="dg-guesses" id="dgGuesses" hidden></div>
+            <div class="dg-tools" id="dgTools" hidden>
+              <div class="dg-colours" id="dgColours"></div>
+              <div class="dg-sizes" id="dgSizes"><button type="button" class="dg-size s0" data-s="0" data-i18n-label="dgThin"><i></i></button><button type="button" class="dg-size s1 on" data-s="1" data-i18n-label="dgMedium"><i></i></button><button type="button" class="dg-size s2" data-s="2" data-i18n-label="dgThick"><i></i></button></div>
+              <button type="button" class="dg-tool" id="dgEraser" data-i18n="dgEraser">Eraser</button><button type="button" class="dg-tool" id="dgUndo" data-i18n="dgUndo">Undo</button><button type="button" class="dg-tool" id="dgClear" data-i18n="dgClear">Clear</button>
+              <button type="button" class="dg-tool" id="dgSave" hidden data-i18n="dgSaveIt">Save to gallery</button><button type="button" class="dg-tool ghost" id="dgGiveUp" data-i18n="dgGiveUp">Give up</button>
+            </div>
+            <div class="dg-guessrow" id="dgGuessRow" hidden><input type="text" id="dgGuess" autocomplete="off" enterkeyhint="send" data-i18n-placeholder="dgGuessHint" placeholder="Your guess — English or 中文" /><button type="button" class="btn primary" id="dgSend" data-i18n="dgSend">Guess</button><button type="button" class="dg-tool ghost" id="dgFlag" data-i18n="dgFlag">Letters!</button></div>
+          </section>
+          <section class="play-endcard" id="playEndCard" hidden>
+            <span class="pe-kind" id="peKind"></span><span class="pe-score" id="peScore"></span><span class="pe-badge" id="peBadge"></span>
+            <ol class="pe-list" id="peList"></ol>
+            <span class="pe-acts"><button type="button" class="btn primary" id="peAgain" data-i18n="playAgain">Play again</button><button type="button" class="btn ghost" id="peBack" data-i18n="playBackToShelf">Back to games</button></span>
+          </section>
+        </div>
+        
+        <div class="ms-cats" id="modeCats" aria-hidden="true"></div>
+        <div class="ms-card">
+          <h2 class="ms-title" id="modeStageTitle"></h2>
+          <p class="ms-text" id="modeStageText"></p>
+        </div>
+      </div>
+      <div class="details" id="details">
+        <!-- One compact row (D-125): the title on the left; who's here and the
+             round actions on the right. The call has its own strip below. -->
+        <div class="info-row">
+          <div class="details-main">
+            <h1 class="video-title" id="videoTitle"></h1>
+            <p class="video-sub" id="videoSub"></p>
+          </div>
+          <div class="info-actions">
+        <div class="together" id="together">
+          <div class="orbs" id="orbs" data-sync="alone">
+            <span class="orb orb-host" aria-hidden="true"></span>
+            <span class="orb orb-guest" aria-hidden="true"></span>
+          </div>
+          <div class="together-text">
+            <span class="together-who" id="togetherWho"></span>
+            <span class="together-state" id="togetherState"></span>
+          </div>
+        </div>
+            <div class="round-actions">
+              <div class="title-actions needs-host" id="titleActions" hidden>
+                <button type="button" class="round-btn labelled" id="prevEpBtn" data-i18n-label="prevEpisode" hidden><svg class="i"><use href="#i-prev"/></svg><span data-i18n="prevEpisode">Previous episode</span></button>
+                <button type="button" class="round-btn labelled" id="nextEpBtn" data-i18n-label="nextEpisodeShort" hidden><span data-i18n="nextEpisodeShort">Next episode</span><svg class="i"><use href="#i-next"/></svg></button>
+                <button type="button" class="round-btn labelled" id="prepareBtn" hidden><svg class="i"><use href="#i-sparkle"/></svg><span></span></button>
+                <button type="button" class="round-btn labelled" id="stopNowBtn" data-i18n-label="stopTitle"><svg class="i"><use href="#i-stop"/></svg><span data-i18n="stopTitle">Stop playing</span></button>
+              </div>
+              <button type="button" class="round-btn" id="callBtn" data-i18n-label="callStart" title=""><svg class="i"><use href="#i-phone"/></svg></button>
+              <button type="button" class="round-btn" id="callVideoBtn" data-i18n-label="callStartVideo" title=""><svg class="i"><use href="#i-cam"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <!-- The call strip (D-125): only during a call, a fixed small height,
+             collapsible to one line; never over the film or the panels. -->
+        <div class="call-card" id="callBar" data-state="idle">
+          <div class="call-row">
+            <span class="call-dot" aria-hidden="true"></span>
+            <span class="call-status" id="callStatus" role="status"></span>
+            <button type="button" class="round-btn" id="callMicBtn" data-i18n-label="callMute" title=""><svg class="i"><use href="#i-mic"/></svg></button>
+            <button type="button" class="round-btn" id="callCamBtn" data-i18n-label="callCamera" title=""><svg class="i"><use href="#i-cam"/></svg></button>
+            <button type="button" class="round-btn danger" id="callHangBtn" data-i18n-label="callHang"><svg class="i"><use href="#i-phone"/></svg></button>
+            <button type="button" class="round-btn ghost" id="callCollapse" data-i18n-label="callCollapse" aria-expanded="true"><svg class="i"><use href="#i-chevron"/></svg></button>
+          </div>
+          <div class="call-videos" id="callVideos" hidden>
+            <figure class="call-tile remote" id="callRemoteTile"><video id="callRemoteVideo" autoplay playsinline muted hidden></video><figcaption id="callRemoteName"></figcaption></figure>
+            <figure class="call-tile self" id="callSelfTile"><video id="callSelfVideo" autoplay playsinline muted hidden></video><figcaption id="callSelfName"></figcaption><button type="button" class="tile-flip" id="callFlip" data-i18n-label="callFlip"><svg class="i"><use href="#i-refresh"/></svg></button></figure>
+          </div>
+          <p class="call-hint" id="callHint" hidden data-i18n="callHint">Headphones stop the echo: without them, the film’s sound reaches the other side through your microphone.</p>
+          <audio id="callRemoteAudio" autoplay playsinline hidden></audio>
+        </div>
+        <div class="variant-chips" id="variantChips" role="radiogroup" hidden></div>
+
+      </div>
+    </section>
+
+    <aside class="side" id="side">
+      <div class="tabs" role="tablist" id="sideTabs">
+        <button type="button" role="tab" class="tab" id="tabChat" aria-selected="true" aria-controls="chatPanel"><span data-i18n="chat">Chat</span><span class="badge" id="tabChatBadge" hidden>0</span></button>
+        <button type="button" role="tab" class="tab" id="tabNext" aria-selected="false" aria-controls="nextPanel"><span data-i18n="tab_next">Up next</span><span class="badge" id="tabNextBadge" hidden>0</span></button>
+        <button type="button" role="tab" class="tab" id="tabLibrary" aria-selected="false" aria-controls="libraryPanel"><span data-i18n="tab_library">Library</span></button>
+        <button type="button" role="tab" class="tab" id="tabMode" aria-selected="false" aria-controls="modePanel" hidden><span id="tabModeLabel"></span></button>
+      </div>
+      <section class="panel mode-panel" id="modePanel" role="tabpanel" hidden>
+        <!-- Play's side (D-193): what's on, and ending it. -->
+        <div class="play-panel" id="playPanel">
+          <p class="pp-now" id="playNow"></p>
+          <button type="button" class="btn small ghost" id="playEnd" hidden></button>
+          <div class="pp-sec"><div class="pp-head"><span data-i18n="dgGallery">Gallery</span><button type="button" class="btn small ghost" id="galleryRefresh" data-i18n="dgShowGallery">Show</button></div><div class="pp-gallery" id="galleryList"></div></div>
+          <div class="pp-sec"><div class="pp-head"><span data-i18n="dgOurWords">Our words</span><span class="pp-count" id="ourWordsCount"></span></div>
+            <p class="pp-hint" data-i18n="dgOurWordsHint">Inside jokes, people, places — for Draw & Guess. One language is enough.</p>
+            <ul class="pp-words" id="ourWordsList"></ul>
+            <div class="pp-addword"><input type="text" id="owEn" maxlength="40" data-i18n-placeholder="dgEnglish" placeholder="English" /><input type="text" id="owZh" maxlength="20" data-i18n-placeholder="dgChinese" placeholder="中文" /><button type="button" class="btn small" id="owAdd" data-i18n="dgAdd">Add</button></div>
+          </div>
+          <p class="pp-hint" data-i18n="playPanelHint">Games run on the server: if a page reloads or a phone drops out, the game carries on where it was.</p>
+        </div>
+        
+        <div class="mode-panel-inner">
+          <h3 id="modePanelTitle"></h3>
+          <p id="modePanelText"></p>
+          <ul class="mode-coming" id="modePanelList"></ul>
+        </div>
+      </section>
+
+      <section class="panel chat-panel" id="chatPanel" role="tabpanel">
+        <div class="chat-home" id="chatHome">
+          <div class="swap-bar" id="swapBar" hidden><span id="swapText"></span><button type="button" class="btn small ghost" id="swapStop" data-i18n="swapStop">Stop</button></div>
+          <div class="swap-menu" id="swapMenu" hidden>
+            <b data-i18n="swapTitle">🔁 Language swap</b><p class="pp-hint" data-i18n="swapHint">Half the time in one language, half in the other — both of you.</p>
+            <div class="pc-opts"><span class="pc-label" data-i18n="swapEach">Each half</span><div class="pc-chips" id="swapMins"><button type="button" class="chip on" data-m="10">10′</button><button type="button" class="chip" data-m="15">15′</button><button type="button" class="chip" data-m="20">20′</button></div></div>
+            <div class="pc-opts"><span class="pc-label" data-i18n="swapFirstLabel">First</span><div class="pc-chips" id="swapFirst"><button type="button" class="chip on" data-f="zh">中文</button><button type="button" class="chip" data-f="en">English</button></div></div>
+            <div class="mfe-acts"><button type="button" class="btn small primary" id="swapGo" data-i18n="swapGo">Start</button><button type="button" class="btn small ghost" id="swapClose" data-i18n="exCancel">Cancel</button></div>
+          </div>
+          <div class="chat-scroll" id="chatScroll">
+            <p class="chat-empty" id="chatEmpty" data-i18n="chatEmpty"></p>
+            <ol class="chat-list" id="chatList"></ol>
+          </div>
+          <p class="typing" id="typing" aria-live="polite"></p>
+          <form class="chat-form" id="chatForm" autocomplete="off">
+            <div class="quick-react" id="quickReact">
+              <button type="button" data-react="heart" aria-label="Heart"><svg class="i"><use href="#i-heart"/></svg></button>
+              <button type="button" data-react="laugh" aria-label="Laugh">😂</button>
+              <button type="button" data-react="wow" aria-label="Wow">😮</button>
+              <button type="button" data-react="cry" aria-label="Cry">😭</button>
+              <button type="button" class="swap-btn" id="swapBtn" data-i18n-label="swapTitle" aria-label="Language swap">🔁</button>
+            </div>
+            <div class="reply-bar" id="replyBar" hidden>
+              <svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>
+              <span class="reply-text"><span class="reply-who" id="replyWho"></span><span class="reply-quote" id="replyQuote"></span></span>
+              <button type="button" class="icon-btn small" id="replyCancel" data-i18n-label="cancelReply"><svg class="i"><use href="#i-close"/></svg></button>
+            </div>
+            <div class="rec-bar" id="recBar" hidden>
+              <span class="rec-dot" aria-hidden="true"></span>
+              <span class="rec-time" id="recTime">0:00</span>
+              <span class="rec-hint" id="recHint"></span>
+              <button type="button" class="btn small" id="recCancel" data-i18n="cancel">Cancel</button>
+              <button type="button" class="btn small primary" id="recSend" data-i18n="send">Send</button>
+            </div>
+            <div class="chat-input-wrap" id="chatInputWrap">
+              <button type="button" class="mic-btn" id="micBtn" data-i18n-label="voiceRecord" hidden><svg class="i"><use href="#i-mic"/></svg></button>
+              <label class="mic-btn photo-btn" id="photoBtn" data-i18n-label="sendPhoto"><svg class="i"><use href="#i-photo"/></svg><input type="file" id="photoInput" accept="image/*" hidden /></label>
+              <input id="chatInput" type="text" maxlength="500" enterkeyhint="send" data-i18n-placeholder="chatPlaceholder" />
+              <button type="submit" class="send-btn" id="sendBtn" data-i18n-label="send" disabled><svg class="i"><use href="#i-send"/></svg></button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel next-panel" id="nextPanel" role="tabpanel" hidden>
+        <div class="panel-scroll">
+          <div class="next-block" id="episodesBlock" hidden>
+            <h3 class="panel-h" data-i18n="episodes">Episodes</h3>
+            <ol class="episode-list" id="episodeList"></ol>
+          </div>
+          <div class="next-block">
+            <h3 class="panel-h" data-i18n="watchlist">Watchlist</h3>
+            <p class="panel-empty" id="watchEmpty" data-i18n="watchlistEmpty"></p>
+            <ol class="watch-list" id="watchList"></ol>
+          </div>
+        </div>
+        <form class="request-form" id="requestForm" autocomplete="off">
+          <div class="chat-input-wrap">
+            <input id="requestInput" type="text" maxlength="120" enterkeyhint="send" data-i18n-placeholder="requestPlaceholder" />
+            <button type="submit" class="send-btn" id="requestSend" data-i18n-label="requestSend"><svg class="i"><use href="#i-plus"/></svg></button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel library-panel" id="libraryPanel" role="tabpanel" hidden>
+        
+        <div class="lib-tools">
+        <label class="lib-search" id="libSearchWrap">
+          <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="libSearch" type="search" data-i18n-placeholder="libSearch" data-i18n-label="libSearch" />
+        </label>
+        <button type="button" class="icon-btn small needs-host" id="libScan" data-i18n-label="scanNow" title="Scan for new files"><svg class="i"><use href="#i-refresh"/></svg></button>
+        <button type="button" class="icon-btn small needs-host" id="libAddLink" data-i18n-label="addLink" title="Add a link"><svg class="i"><use href="#i-link"/></svg></button>
+        </div>
+        <div class="panel-scroll" id="libScroll">
+          <p class="panel-empty" id="libState" data-i18n="libLoading">Loading…</p>
+          <div class="next-block" id="libContinueBlock" hidden>
+            <h3 class="panel-h" data-i18n="libContinue">Continue watching</h3>
+            <ol class="lib-list" id="libContinue"></ol>
+          </div>
+          <div class="next-block" id="libAllBlock" hidden>
+            <h3 class="panel-h" id="libAllHeading" data-i18n="libAll">Everything</h3>
+            <div class="lib-sections" id="libList"></div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<!-- Settings: display name, install, device check. -->
+<div class="sheet-backdrop settings-backdrop" id="settingsSheet" hidden>
+  <section class="sheet settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet-head">
+      <h2 id="settingsTitle" data-i18n="settings">Settings</h2>
+      <button type="button" class="icon-btn small" id="settingsClose" data-i18n-label="close"><svg class="i"><use href="#i-close"/></svg></button>
+    </div>
+
+    <h3 class="set-heading" data-i18n="setYou">You</h3>
+    <div class="set-card">
+      <form class="set-row set-name" id="nameForm" autocomplete="off">
+        <label class="set-text" for="nameInput"><span class="set-label" data-i18n="yourName">Your name</span><span class="set-hint" data-i18n="nameHint">Shown to the other person in chat and notices.</span></label>
+        <div class="set-inline">
+          <input id="nameInput" type="text" maxlength="24" enterkeyhint="done" data-i18n-placeholder="yourNamePlaceholder" />
+          <button type="submit" class="btn small primary" id="nameSave" data-i18n="save">Save</button>
+        </div>
+      </form>
+      <div class="set-row set-colour">
+        <span class="set-text"><span class="set-label" data-i18n="yourColour">Your colour</span><span class="set-hint" data-i18n="colourHint">Your bubble in “who’s here”, your name in chat, your reactions.</span></span>
+        <div class="swatches" id="colourSwatches" role="radiogroup"></div>
+      </div>
+    </div>
+
+    <!-- Audio settings (spec 22.4.5, D-156): per device, remembered. -->
+    <h3 class="set-heading" data-i18n="audioHeading">Audio</h3>
+    <div class="set-card">
+      <div class="set-row set-audio">
+        <span class="set-text"><span class="set-label" data-i18n="audioMic">Microphone</span><span class="set-hint" id="audioMeterNote"></span></span>
+        <div class="audio-ctl">
+          <select id="audioInput" class="set-select" data-i18n-label="audioMic"></select>
+          <div class="audio-level" id="audioLevel" role="meter" aria-valuemin="0" aria-valuemax="1" data-i18n-label="audioLevel"><span></span></div>
+          <div class="audio-btns"><button type="button" class="btn small" id="audioAllow" data-i18n="audioAllow" hidden>Show its name</button><button type="button" class="btn small" id="audioTestMic" data-i18n="audioTestMic">Test my mic</button><span class="audio-status" id="audioTestStatus" role="status"></span></div>
+        </div>
+      </div>
+      <div class="set-row set-audio" id="audioOutRow">
+        <span class="set-text"><span class="set-label" data-i18n="audioOut">Speakers or headphones</span></span>
+        <div class="audio-ctl">
+          <select id="audioOutput" class="set-select" data-i18n-label="audioOut"></select>
+          <div class="audio-btns"><button type="button" class="btn small" id="audioTestOut" data-i18n="audioTestOut">Test left and right</button><span class="audio-status" id="audioOutStatus" role="status"></span></div>
+        </div>
+      </div>
+      <p class="set-hint audio-note" id="audioOutNote" hidden data-i18n="audioOutNote">This device chooses its own speakers; Test plays left, then right.</p>
+      <label class="set-row"><span class="set-text"><span class="set-label" data-i18n="audioHeadphones">I’m using headphones</span><span class="set-hint" data-i18n="audioHeadphonesHint">For karaoke: your voice stays natural (no echo cancelling).</span></span><input type="checkbox" class="switch" id="audioHeadphones" /></label>
+      <label class="set-row set-range"><span class="set-text"><span class="set-label"><span data-i18n="singDelay">Singing delay</span> <output id="audioSingOffsetOut">0 ms</output></span><span class="set-hint" data-i18n="singDelayHint">If a recorded take sounds late against the music, move this left; early, right.</span></span><input type="range" id="audioSingOffset" min="-200" max="300" step="10" value="0" /></label>
+      <label class="set-row"><span class="set-text"><span class="set-label" data-i18n="audioNoise">Noise suppression</span><span class="set-hint" data-i18n="audioNoiseHint">For calls and voice messages: quieter background.</span></span><input type="checkbox" class="switch" id="audioNoise" /></label>
+      <label class="set-row"><span class="set-text"><span class="set-label" data-i18n="audioGain">Automatic volume</span><span class="set-hint" data-i18n="audioGainHint">Evens out your voice in calls.</span></span><input type="checkbox" class="switch" id="audioGain" /></label>
+    </div>
+
+    <div id="qualitySection" hidden>
+      <h3 class="set-heading" data-i18n="quality">Video quality</h3>
+      <div class="set-card">
+        <div class="set-row set-stack">
+          <div class="chips-row" id="qualityChips" role="radiogroup"></div>
+          <span class="set-hint" data-i18n="qualityHint">Auto lowers the quality for a moment when the connection is busy, instead of stopping to load.</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="syncSection" hidden>
+      <h3 class="set-heading" data-i18n="syncStyle">Sync style</h3>
+      <div class="set-card">
+        <div class="set-row set-stack">
+          <div class="chips-row" id="syncChips" role="radiogroup"></div>
+          <span class="set-hint" data-i18n="syncHint">Smooth never stutters to stay in step: it lets you be up to a quarter of a second apart and corrects rarely. Precise stays tighter, but on some phones every correction is a brief freeze. Automatic picks for this device.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="needs-host" id="roomSection">
+      <h3 class="set-heading" data-i18n="roomSettings">Room</h3>
+      <div class="set-card">
+        <label class="set-row" id="guestControlRow"><span class="set-text"><span class="set-label" data-i18n="guestControl">Let guest control playback</span><span class="set-hint" data-i18n="guestControlHint">When on, either of you can play, pause and skip.</span></span><input type="checkbox" class="switch" id="guestControlToggle" /></label>
+        <label class="set-row"><span class="set-text"><span class="set-label" data-i18n="set_wait">Wait for each other</span><span class="set-hint" data-i18n="set_waitHint"></span></span><input type="checkbox" class="switch" id="setWait" /></label>
+        <div class="set-row set-stack" id="planRow">
+          <span class="set-text"><span class="set-label" data-i18n="planTitle">Plan a time</span><span class="set-hint" data-i18n="planHint">Pick it in your own time; your guest sees it in theirs, with a countdown.</span></span>
+          <div class="set-inline"><input class="set-input" id="planAt" type="datetime-local" /><button type="button" class="btn small primary" id="planSave" data-i18n="save">Save</button><button type="button" class="btn small ghost" id="planClear" data-i18n="planClear">Clear</button></div>
+        </div>
+        <label class="set-row needs-host"><span class="set-text"><span class="set-label" data-i18n="set_sponsors">Skip sponsor segments</span><span class="set-hint" data-i18n="set_sponsorsHint">On YouTube videos, segments the SponsorBlock community marked as sponsored are skipped (with a moment to go back).</span></span><input type="checkbox" class="switch" id="setSponsors" /></label>
+        <label class="set-row needs-host"><span class="set-text"><span class="set-label" data-i18n="set_guestModes">Guest can switch modes</span><span class="set-hint" data-i18n="set_guestModesHint">Otherwise their tap asks you first.</span></span><input type="checkbox" class="switch" id="setGuestModes" /></label>
+        <label class="set-row needs-host"><span class="set-text"><span class="set-label" data-i18n="set_autoPrep">Prepare the next episode automatically</span><span class="set-hint" data-i18n="set_autoPrepHint">While you watch an episode, the next one gets a smooth copy in the background (about 2.5 GB per hour).</span></span><input type="checkbox" class="switch" id="setAutoPrep" /></label>
+        <label class="set-row"><span class="set-text"><span class="set-label" data-i18n="set_autoSkip">Skip intros automatically</span><span class="set-hint" data-i18n="set_autoSkipHint">When the library knows where they are (Jellyfin segments or chapters).</span></span><input type="checkbox" class="switch" id="setAutoSkip" /></label>
+        <label class="set-row"><span class="set-text"><span class="set-label" data-i18n="set_autoSubs">Find Chinese subtitles for your guest automatically</span><span class="set-hint" data-i18n="set_autoSubsHint">When a film has none: OpenSubtitles (if set up), or a translation of the English ones.</span></span><input type="checkbox" class="switch" id="setAutoSubs" /></label>
+        <label class="set-row"><span class="set-text"><span class="set-label" data-i18n="set_autoplay">Play the next episode automatically</span></span><input type="checkbox" class="switch" id="setAutoplay" /></label>
+        <label class="set-row"><span class="set-text"><span class="set-label" data-i18n="set_guestBrowse">Let the guest browse the library</span><span class="set-hint" data-i18n="set_guestBrowseHint"></span></span><input type="checkbox" class="switch" id="setGuestBrowse" /></label>
+        <button type="button" class="set-row set-action" id="stopTitleBtn"><span class="set-label" data-i18n="stopTitle">Stop playing</span><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+
+      <h3 class="set-heading" data-i18n="setInvite">Invite</h3>
+      <div class="set-card">
+        <button type="button" class="set-row set-action" id="openInviteFromSettings"><span class="set-text"><span class="set-label" data-i18n="inviteQr">QR code and link for your guest</span></span><svg class="i" aria-hidden="true"><use href="#i-qr"/></svg></button>
+        <button type="button" class="set-row set-action danger" id="resetGuestBtn"><span class="set-text"><span class="set-label" data-i18n="resetGuest">Replace the guest link</span><span class="set-hint" data-i18n="resetGuestHint">The old link stops working at once.</span></span></button>
+      </div>
+    </div>
+
+    <h3 class="set-heading" data-i18n="setHelp">Help</h3>
+    <div class="set-card">
+      <button type="button" class="set-row set-action" id="openInstall" hidden><span class="set-label" data-i18n="addToHome">Add to home screen</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <a class="set-row set-action" id="openCheck" href="check.html"><span class="set-label" data-i18n="runCheck">Check this device</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+      <button type="button" class="set-row set-action" id="openStats"><span class="set-label" data-i18n="statsToggle">Show playback stats</span><kbd class="set-kbd">I</kbd></button>
+    </div>
+
+    <div class="needs-host" id="checkSection">
+      <h3 class="set-heading" data-i18n="guestCheck">Guest's device check</h3>
+      <div class="set-card set-pad">
+        <p class="set-hint" id="checkSummary" data-i18n="noCheckYet">No check yet. Ask them to open Settings and tap “Check this device”.</p>
+        <ul class="check-list" id="checkList"></ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Invite your guest: link, WeChat text, QR code (spec 13.2). -->
+<div class="sheet-backdrop" id="inviteSheet" hidden>
+  <section class="sheet invite-sheet" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
+    <div class="sheet-head">
+      <h2 id="inviteTitle" data-i18n="inviteTitle">Invite your guest</h2>
+      <button type="button" class="icon-btn small" id="inviteClose" data-i18n-label="close"><svg class="i"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="qr-box" id="inviteQr" aria-label="QR code"></div>
+    <p class="set-hint qr-hint" data-i18n="qrHint">Take a picture of this, or save it, and send it to your guest. Scanning it opens the room.</p>
+    <div class="invite-actions">
+      <button type="button" class="btn primary" id="inviteCopyWeChat" data-i18n="copyForWeChat">Copy for WeChat</button>
+      <button type="button" class="btn" id="inviteCopyLink" data-i18n="copyLink">Copy link</button>
+      <button type="button" class="btn" id="inviteSaveQr" data-i18n="saveQr">Save QR image</button>
+      <button type="button" class="btn" id="inviteShare" data-i18n="share" hidden>Share</button>
+    </div>
+    <p class="invite-link" id="inviteLinkText"></p>
+  </section>
+</div>
+  </section>
+</div>
+
+<!-- Subtitles: tracks, timing, style (spec 9.10). -->
+<div class="sheet-backdrop" id="subsSheet" hidden>
+  <section class="sheet subs-sheet" role="dialog" aria-modal="true" aria-labelledby="subsTitle">
+    <div class="sheet-head">
+      <h2 id="subsTitle" data-i18n="subtitles_title">Subtitles</h2>
+      <button type="button" class="icon-btn small" id="subsClose" data-i18n-label="close"><svg class="i"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="seg" role="tablist" id="subsTabs">
+      <button type="button" role="tab" class="seg-btn" data-tab="tracks" aria-selected="true" data-i18n="subs_tab_tracks">Tracks</button>
+      <button type="button" role="tab" class="seg-btn" data-tab="timing" aria-selected="false" data-i18n="subs_tab_timing">Timing</button>
+      <button type="button" role="tab" class="seg-btn" data-tab="style" aria-selected="false" data-i18n="subs_tab_style">Style</button>
+    </div>
+
+    <div class="subs-pane" data-pane="tracks">
+      <div class="track-head"><span data-i18n="subs_show">Show</span><span data-i18n="subs_second">Also show</span></div>
+      <div class="audio-block" id="audioBlock" hidden>
+        <h3 data-i18n="audioTitle">Audio</h3>
+        <div class="chips-row" id="audioChips" role="radiogroup"></div>
+      </div>
+      <ul class="track-list" id="trackList"></ul>
+      <div class="add-subs">
+        <button type="button" class="btn small translate-btn" id="subsTranslate" hidden></button>
+        <button type="button" class="btn small translate-btn" id="subsTranscribe" hidden></button>
+        <button type="button" class="btn small translate-btn" id="subsConvert" hidden></button>
+        <div class="os-block" id="osBlock">
+          <h3 data-i18n="osTitle">Find subtitles online</h3>
+          <form class="os-form" id="osForm">
+            <input class="set-input" id="osQuery" type="search" data-i18n-placeholder="osPlaceholder" />
+            <button type="submit" class="btn small primary" data-i18n="osSearch">Search</button>
+          </form>
+          <div class="chips-row" id="osLangs"></div>
+          <p class="set-hint" id="osMsg"></p>
+          <ol class="os-results" id="osResults"></ol>
+        </div>
+        <h3 data-i18n="subs_add">Add subtitles</h3>
+        <label class="btn small file-btn"><svg class="i"><use href="#i-cc"/></svg><span data-i18n="subs_upload">Upload a file</span><input type="file" id="subsFile" accept=".srt,.vtt,.ass,.ssa,.txt,text/plain,text/vtt" /></label>
+        <form class="link-row" id="subsLinkForm">
+          <input type="url" id="subsLink" data-i18n-placeholder="subs_link_placeholder" inputmode="url" autocomplete="off" />
+          <button type="submit" class="btn small" data-i18n="subs_add_link">Add</button>
+        </form>
+        <p class="sheet-hint" id="subsMsg" role="status"></p>
+      </div>
+      <div class="versions" id="versionsBlock" hidden>
+        <h3 data-i18n="subs_versions">Video versions</h3>
+        <p class="sheet-hint" data-i18n="subs_versions_hint">Prepared versions with subtitles or audio built in.</p>
+        <div class="chips-row" id="versionChips"></div>
+      </div>
+    </div>
+
+    <div class="subs-pane" data-pane="timing" hidden>
+      <p class="sheet-hint" id="timingFor"></p>
+      <div class="timing-block" id="timingShared">
+        <div class="timing-label"><span data-i18n="subs_offset">Timing for both of you</span><output id="offsetOut">0.0 s</output></div>
+        <div class="stepper">
+          <button type="button" class="btn small" data-step="-1">−1 s</button>
+          <button type="button" class="btn small" data-step="-0.1">−0.1</button>
+          <input type="range" id="offsetRange" min="-60" max="60" step="0.1" value="0" data-i18n-label="subs_offset" />
+          <button type="button" class="btn small" data-step="0.1">+0.1</button>
+          <button type="button" class="btn small" data-step="1">+1 s</button>
+        </div>
+        <p class="sheet-hint" data-i18n="subs_offset_hint">Earlier ← → Later. Applies to both of you.</p>
+        <p class="sheet-hint warn-text" id="timingLocked" data-i18n="subs_timing_locked" hidden>Only the person who added these subtitles, or the host, can change their timing. Use the fine-tune below for yourself.</p>
+        <button type="button" class="btn small" id="offsetReset" data-i18n="subs_reset">Reset</button>
+      </div>
+      <div class="timing-block">
+        <h3 data-i18n="subs_sync_line">Sync to this line</h3>
+        <p class="sheet-hint" data-i18n="subs_sync_line_hint">Tap the line you are hearing right now.</p>
+        <ol class="line-list" id="lineList"></ol>
+        <p class="sheet-hint" id="twoPointMsg"></p>
+      </div>
+      <div class="timing-block">
+        <div class="timing-label"><span data-i18n="subs_personal">Fine-tune for me only</span><output id="personalOut">0.0 s</output></div>
+        <input type="range" id="personalRange" min="-2" max="2" step="0.05" value="0" data-i18n-label="subs_personal" />
+      </div>
+      <button type="button" class="btn small" id="downloadSubs" data-i18n="subs_download">Download fixed subtitles</button>
+    </div>
+
+    <div class="subs-pane" data-pane="style" hidden>
+      <div class="style-preview"><span class="sub-sample" id="subSample" data-i18n="subs_sample">字幕预览 Subtitle preview</span></div>
+      <div class="style-row"><span data-i18n="subs_size">Size</span><div class="chips-row" data-style="size"></div></div>
+      <label class="style-row style-toggle"><span data-i18n="subs_assOwn">Use the subtitle file’s own look (fansubs, signs)</span><input type="checkbox" class="switch" id="subsAssOwn" /></label>
+      <div class="style-row"><span data-i18n="subs_color">Color</span><div class="chips-row" data-style="color"></div></div>
+      <div class="style-row"><span data-i18n="subs_edge">Edge</span><div class="chips-row" data-style="edge"></div></div>
+      <div class="style-row"><span data-i18n="subs_bg">Background</span><div class="chips-row" data-style="bg"></div></div>
+      <div class="style-row"><span data-i18n="subs_position">Position</span><div class="chips-row" data-style="pos"></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- Share your screen (spec 11). -->
+<div class="sheet-backdrop" id="shareSheet" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="sheet-head">
+      <h2 id="shareTitle" data-i18n="shareScreen">Share your screen</h2>
+      <button type="button" class="icon-btn small" id="shareClose" data-i18n-label="close"><svg class="i"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="share-presets">
+      <button type="button" class="preset" data-preset="movie"><strong data-i18n="presetMovie">Movie</strong><span data-i18n="presetMovieHint">1080p, up to 60 fps: films keep their natural 24 fps</span></button>
+      <button type="button" class="preset" data-preset="light"><strong data-i18n="presetLight">Light</strong><span data-i18n="presetLightHint">720p, 30 fps — for a slow connection</span></button>
+      <button type="button" class="preset" data-preset="text"><strong data-i18n="presetText">Sharp text</strong><span data-i18n="presetTextHint">Higher resolution for reading, 15 fps</span></button>
+    </div>
+    <p class="sheet-hint share-tip" data-i18n="shareFileTip">Watching a file from this computer? Play it from the Library instead: better picture and exact sync.</p>
+    <p class="sheet-hint" data-i18n="shareHint">Pick a tab, window or the whole screen, and tick “Share audio”. Sites with copy protection (Netflix and similar) show black. Your guest sees it a few seconds behind you.</p>
+    <p class="sheet-hint warn-text" id="shareMsg" role="status"></p>
+    
+  </section>
+</div>
+
+<!-- Add a stream link, from inside the room (reported). -->
+<div class="sheet-backdrop" id="linkSheet" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="linkSheetTitle">
+    <div class="sheet-head">
+      <h2 id="linkSheetTitle" data-i18n="addLinkTitle">Add a stream link</h2>
+      <button type="button" class="icon-btn small" id="linkClose" data-i18n-label="close"><svg class="i"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="linkForm2" autocomplete="off">
+      <div class="set-card">
+        <label class="set-row set-stack"><span class="set-label" data-i18n="linkUrlLabel">Link (HLS .m3u8 or MP4)</span><input class="set-input" id="link2Url" type="url" inputmode="url" placeholder="https://…/index.m3u8" required /></label>
+        <label class="set-row set-stack"><span class="set-label" data-i18n="linkTitleLabel">Title (optional)</span><input class="set-input" id="link2Title" type="text" maxlength="120" /></label>
+        <label class="set-row set-stack"><span class="set-label" data-i18n="linkSubsLabel">Subtitle links (optional, one per line)</span><textarea class="set-input set-textarea" id="link2Subs" rows="2" placeholder="https://…/english.vtt"></textarea></label>
+        <label class="set-row set-stack"><span class="set-label" data-i18n="linkSubFilesLabel">Subtitle files (optional)</span><input id="link2SubFiles" type="file" accept=".srt,.vtt,.ass,.ssa,.sub,text/*" multiple /></label>
+      </div>
+      <details class="link-adv">
+        <summary data-i18n="linkAdvanced">Headers the stream needs (advanced)</summary>
+        <div class="set-card">
+          <label class="set-row set-stack"><span class="set-label">Referer</span><input class="set-input" id="link2Referer" type="url" placeholder="https://site-the-stream-is-on/" /></label>
+          <label class="set-row set-stack"><span class="set-label">User-Agent</span><input class="set-input" id="link2UA" type="text" /></label>
+        </div>
+      </details>
+      <p class="form-note" id="link2Msg" role="status"></p>
+      <div class="invite-actions">
+        <button type="submit" class="btn primary" id="link2Play" data-i18n="linkCheck">Check and play</button>
+        <button type="button" class="btn" id="link2Add" data-i18n="linkAddOnly">Add without playing</button>
+      </div>
+      <p class="set-hint link-hint" data-i18n="linkHint"></p>
+    </form>
+  </section>
+</div>
+
+<!-- A title page (spec 13.3). -->
+<div class="sheet-backdrop" id="titleSheet" hidden>
+  <section class="sheet title-sheet" role="dialog" aria-modal="true" aria-labelledby="tsTitle">
+    <div class="sheet-head">
+      <h2 id="tsTitle"></h2>
+      <button type="button" class="icon-btn small" id="tsClose" data-i18n-label="close"><svg class="i"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="ts-top">
+      <div class="ts-poster" id="tsPoster"></div>
+      <div class="ts-facts">
+        <p class="ts-meta" id="tsMeta"></p>
+        <div class="ts-badges" id="tsBadges"></div>
+        <p class="ts-progress" id="tsProgress" hidden></p>
+      </div>
+    </div>
+    <p class="ts-overview" id="tsOverview"></p>
+    <button type="button" class="btn small" id="tsTranslate" hidden>翻译简介</button>
+    <div class="ts-actions" id="tsActions"></div>
+    <div class="ts-episodes" id="tsEpisodesBlock" hidden>
+      <h3 data-i18n="episodes">Episodes</h3>
+      <ol class="episode-list" id="tsEpisodes"></ol>
+    </div>
+  </section>
+</div>
+
+<!-- A chat photo, full screen. -->
+<div class="lightbox" id="lightbox" hidden><img id="lightboxImg" alt="" /></div>
+
+<!-- Add to home screen, explained for this browser. -->
+<div class="sheet-backdrop" id="installSheet" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <div class="sheet-head">
+      <h2 id="installTitle" data-i18n="installTitle">Add Baby Streams to your home screen</h2>
+      <button type="button" class="icon-btn small" id="installClose" data-i18n-label="close"><svg class="i"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="install-steps" id="installSteps"></p>
+    <p class="sheet-hint" data-i18n="installWhy">Opening it from the icon is faster, works full screen, and keeps working even when WeChat blocks the link.</p>
+    <button type="button" class="btn primary" id="installDone" data-i18n="gotIt">Got it</button>
+  </section>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/compat.js"></script>
+<script src="js/subtitle-core.js"></script>
+<script src="js/sync-core.js"></script>
+<script src="js/quality-core.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/art.js"></script>
+<script src="js/call.js"></script>
+<script src="js/lang-prefs.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/subtitles.js"></script>
+<script src="js/explain.js"></script>
+<script src="js/audio-settings.js"></script>
+<script src="js/cats.js"></script>
+<script src="js/pitch.js"></script>
+<script src="js/play-draw.js"></script>
+<script src="js/langswap.js"></script>
+<script src="js/tones.js"></script>
+<script src="js/learn.js"></script>
+<script src="js/play-more.js"></script>
+<script src="js/play.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/player.js"></script>
+</body>
+</html>

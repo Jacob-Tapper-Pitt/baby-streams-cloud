@@ -1,0 +1,32 @@
+/* Status page (spec 18.3): cards, green / amber / red. */
+.status-head { margin-bottom: 20px; }
+.status-head .back { color: var(--text-2); text-decoration: none; font-size: var(--fs-sm); }
+.status-head h1 { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; font-size: var(--fs-2xl); }
+.overall { padding: 4px 12px; border-radius: var(--r-pill); font-size: var(--fs-sm); font-weight: 750; background: var(--surface-2); }
+.overall[data-status="ok"] { background: rgba(78, 205, 160, 0.16); color: var(--good); }
+.overall[data-status="warn"] { background: rgba(242, 184, 74, 0.16); color: var(--warn); }
+.overall[data-status="fail"] { background: rgba(255, 92, 122, 0.16); color: var(--danger); }
+.status-actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.form-msg.ok { color: var(--good); }
+.status-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+.status-card h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 4px rgba(78, 205, 160, 0.16); }
+.status-card.warn .status-dot { background: var(--warn); box-shadow: 0 0 0 4px rgba(242, 184, 74, 0.16); }
+.status-card.fail .status-dot { background: var(--danger); box-shadow: 0 0 0 4px rgba(255, 92, 122, 0.16); }
+.status-card.fail { border-color: rgba(255, 92, 122, 0.45); }
+.status-card ul { margin: 0; padding: 0 0 0 18px; color: var(--text-2); font-size: var(--fs-sm); line-height: 1.55; }
+.status-card li { overflow-wrap: anywhere; }
+.status-card[data-card="problems"] ul { max-height: 320px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--fs-xs); }
+
+/* Job lines with buttons (D-136). */
+/* A line with buttons: the text keeps room to be read; buttons that don't
+   fit beside it wrap onto their own row (they used to squeeze the text to
+   one letter a line, reported on the Radio card). */
+.status-card li.with-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.status-card li.with-actions .line-text { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.status-card .line-action { flex: none; }
+
+/* A job's log (D-145). */
+.status-card li.job-log { display: block; padding: 0; }
+.status-card li.job-log pre { margin: 4px 0 8px; padding: 10px 12px; max-height: 260px; overflow: auto; border-radius: 10px; background: var(--bg, #120d16); font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; color: var(--text-2, #cbbfd6); }
+.status-card li.with-actions.many .line-text { flex-basis: 100%; }

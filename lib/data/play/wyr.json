@@ -1,0 +1,1007 @@
+{
+"version": 1,
+"categories": {
+"everyday": [
+{
+"id": "ev000",
+"a": {
+"en": "Always be 10 minutes early",
+"zh": "总是早到 10 分钟"
+},
+"b": {
+"en": "Always be 10 minutes late",
+"zh": "总是迟到 10 分钟"
+}
+},
+{
+"id": "ev001",
+"a": {
+"en": "Never use a phone again",
+"zh": "再也不能用手机"
+},
+"b": {
+"en": "Never use a computer again",
+"zh": "再也不能用电脑"
+}
+},
+{
+"id": "ev002",
+"a": {
+"en": "Wake up at 5 a.m. feeling great",
+"zh": "早上五点醒来，精神很好"
+},
+"b": {
+"en": "Sleep until noon feeling tired",
+"zh": "睡到中午，却还很累"
+}
+},
+{
+"id": "ev003",
+"a": {
+"en": "Have a cat",
+"zh": "养一只猫"
+},
+"b": {
+"en": "Have a dog",
+"zh": "养一只狗"
+}
+},
+{
+"id": "ev004",
+"a": {
+"en": "Live in a big city",
+"zh": "住在大城市"
+},
+"b": {
+"en": "Live in the countryside",
+"zh": "住在乡下"
+}
+},
+{
+"id": "ev005",
+"a": {
+"en": "Only shower in cold water",
+"zh": "只能洗冷水澡"
+},
+"b": {
+"en": "Only drink warm water",
+"zh": "只能喝温水"
+}
+},
+{
+"id": "ev006",
+"a": {
+"en": "Be able to read minds",
+"zh": "能读懂别人的心思"
+},
+"b": {
+"en": "Be able to become invisible",
+"zh": "能隐身"
+}
+},
+{
+"id": "ev007",
+"a": {
+"en": "Have summer all year",
+"zh": "一年四季都是夏天"
+},
+"b": {
+"en": "Have winter all year",
+"zh": "一年四季都是冬天"
+}
+},
+{
+"id": "ev008",
+"a": {
+"en": "Always say what you think",
+"zh": "想什么就说什么"
+},
+"b": {
+"en": "Never be able to speak your mind",
+"zh": "永远说不出心里话"
+}
+},
+{
+"id": "ev009",
+"a": {
+"en": "Have a huge house far from everything",
+"zh": "住一座很大但很偏远的房子"
+},
+"b": {
+"en": "Have a tiny flat in the city centre",
+"zh": "住市中心的小公寓"
+}
+},
+{
+"id": "ev010",
+"a": {
+"en": "Lose your phone for a week",
+"zh": "一周找不到手机"
+},
+"b": {
+"en": "Lose your keys every day",
+"zh": "每天都弄丢钥匙"
+}
+},
+{
+"id": "ev011",
+"a": {
+"en": "Only use stairs forever",
+"zh": "以后只能爬楼梯"
+},
+"b": {
+"en": "Only use lifts but they're always slow",
+"zh": "只能坐电梯，但电梯总是很慢"
+}
+},
+{
+"id": "ev012",
+"a": {
+"en": "Know every language",
+"zh": "会说所有语言"
+},
+"b": {
+"en": "Play every instrument",
+"zh": "会弹所有乐器"
+}
+},
+{
+"id": "ev013",
+"a": {
+"en": "Never have to sleep",
+"zh": "永远不用睡觉"
+},
+"b": {
+"en": "Never have to eat",
+"zh": "永远不用吃饭"
+}
+},
+{
+"id": "ev014",
+"a": {
+"en": "Be famous",
+"zh": "出名"
+},
+"b": {
+"en": "Be rich but unknown",
+"zh": "有钱但没人认识"
+}
+}
+],
+"food": [
+{
+"id": "fo000",
+"a": {
+"en": "Eat only hot pot for a month",
+"zh": "一个月只吃火锅"
+},
+"b": {
+"en": "Eat only pizza for a month",
+"zh": "一个月只吃披萨"
+}
+},
+{
+"id": "fo001",
+"a": {
+"en": "Give up sweets forever",
+"zh": "永远戒掉甜食"
+},
+"b": {
+"en": "Give up spicy food forever",
+"zh": "永远不吃辣"
+}
+},
+{
+"id": "fo002",
+"a": {
+"en": "Cook every meal yourself",
+"zh": "每顿饭都自己做"
+},
+"b": {
+"en": "Never cook again but eat takeaway",
+"zh": "再也不做饭，只吃外卖"
+}
+},
+{
+"id": "fo003",
+"a": {
+"en": "Eat dumplings every day",
+"zh": "每天吃饺子"
+},
+"b": {
+"en": "Eat noodles every day",
+"zh": "每天吃面条"
+}
+},
+{
+"id": "fo004",
+"a": {
+"en": "Have breakfast for dinner",
+"zh": "晚饭吃早餐"
+},
+"b": {
+"en": "Have dinner for breakfast",
+"zh": "早饭吃晚餐"
+}
+},
+{
+"id": "fo005",
+"a": {
+"en": "Drink only tea",
+"zh": "只能喝茶"
+},
+"b": {
+"en": "Drink only coffee",
+"zh": "只能喝咖啡"
+}
+},
+{
+"id": "fo006",
+"a": {
+"en": "Try a strange food from every country",
+"zh": "尝遍各国的奇怪食物"
+},
+"b": {
+"en": "Eat your favourite dish forever",
+"zh": "一辈子只吃最爱的那道菜"
+}
+},
+{
+"id": "fo007",
+"a": {
+"en": "Always have to share your dessert",
+"zh": "甜点永远要和别人分"
+},
+"b": {
+"en": "Never get dessert at all",
+"zh": "永远没有甜点"
+}
+},
+{
+"id": "fo008",
+"a": {
+"en": "Eat with chopsticks only",
+"zh": "只用筷子吃饭"
+},
+"b": {
+"en": "Eat with a fork only",
+"zh": "只用叉子吃饭"
+}
+},
+{
+"id": "fo009",
+"a": {
+"en": "Live above a bakery",
+"zh": "住在面包店楼上"
+},
+"b": {
+"en": "Live above a noodle shop",
+"zh": "住在面馆楼上"
+}
+},
+{
+"id": "fo010",
+"a": {
+"en": "Have unlimited bubble tea",
+"zh": "奶茶无限量"
+},
+"b": {
+"en": "Have unlimited ice cream",
+"zh": "冰淇淋无限量"
+}
+},
+{
+"id": "fo011",
+"a": {
+"en": "Eat only salty snacks",
+"zh": "只吃咸零食"
+},
+"b": {
+"en": "Eat only sweet snacks",
+"zh": "只吃甜零食"
+}
+},
+{
+"id": "fo012",
+"a": {
+"en": "Never eat rice again",
+"zh": "再也不吃米饭"
+},
+"b": {
+"en": "Never eat bread again",
+"zh": "再也不吃面包"
+}
+},
+{
+"id": "fo013",
+"a": {
+"en": "Eat a meal cooked by a famous chef",
+"zh": "吃一顿名厨做的饭"
+},
+"b": {
+"en": "Eat a meal your partner cooked",
+"zh": "吃一顿对方亲手做的饭"
+}
+},
+{
+"id": "fo014",
+"a": {
+"en": "Have a picnic in the park",
+"zh": "在公园野餐"
+},
+"b": {
+"en": "Have a fancy dinner in a restaurant",
+"zh": "在高级餐厅吃大餐"
+}
+}
+],
+"travel": [
+{
+"id": "tr000",
+"a": {
+"en": "Travel to the mountains",
+"zh": "去山里旅行"
+},
+"b": {
+"en": "Travel to the beach",
+"zh": "去海边旅行"
+}
+},
+{
+"id": "tr001",
+"a": {
+"en": "Take a long train trip",
+"zh": "坐很久的火车旅行"
+},
+"b": {
+"en": "Take a quick flight",
+"zh": "坐飞机很快到"
+}
+},
+{
+"id": "tr002",
+"a": {
+"en": "Visit every country once",
+"zh": "每个国家都去一次"
+},
+"b": {
+"en": "Live in one foreign country for years",
+"zh": "在一个国家住好几年"
+}
+},
+{
+"id": "tr003",
+"a": {
+"en": "Travel with a plan for every hour",
+"zh": "每小时都安排好的旅行"
+},
+"b": {
+"en": "Travel with no plan at all",
+"zh": "完全没计划的旅行"
+}
+},
+{
+"id": "tr004",
+"a": {
+"en": "Stay in a fancy hotel",
+"zh": "住豪华酒店"
+},
+"b": {
+"en": "Stay in a cosy tent under the stars",
+"zh": "在星空下住帐篷"
+}
+},
+{
+"id": "tr005",
+"a": {
+"en": "See the northern lights",
+"zh": "看北极光"
+},
+"b": {
+"en": "See the pyramids",
+"zh": "看金字塔"
+}
+},
+{
+"id": "tr006",
+"a": {
+"en": "Go on a road trip",
+"zh": "自驾游"
+},
+"b": {
+"en": "Go on a cruise",
+"zh": "坐邮轮旅行"
+}
+},
+{
+"id": "tr007",
+"a": {
+"en": "Visit a big famous city",
+"zh": "去有名的大城市"
+},
+"b": {
+"en": "Visit a small quiet town",
+"zh": "去安静的小镇"
+}
+},
+{
+"id": "tr008",
+"a": {
+"en": "Only travel in winter",
+"zh": "只在冬天旅行"
+},
+"b": {
+"en": "Only travel in summer",
+"zh": "只在夏天旅行"
+}
+},
+{
+"id": "tr009",
+"a": {
+"en": "Have a free flight anywhere once",
+"zh": "免费飞一次任何地方"
+},
+"b": {
+"en": "Have free trains forever",
+"zh": "火车永远免费"
+}
+},
+{
+"id": "tr010",
+"a": {
+"en": "Take a thousand photos",
+"zh": "拍一千张照片"
+},
+"b": {
+"en": "Take none and just remember",
+"zh": "一张不拍，只用心记"
+}
+},
+{
+"id": "tr011",
+"a": {
+"en": "Get lost in a new city",
+"zh": "在新城市迷路"
+},
+"b": {
+"en": "Stay on the tourist path",
+"zh": "只走游客路线"
+}
+},
+{
+"id": "tr012",
+"a": {
+"en": "Learn to surf",
+"zh": "学冲浪"
+},
+"b": {
+"en": "Learn to ski",
+"zh": "学滑雪"
+}
+},
+{
+"id": "tr013",
+"a": {
+"en": "Visit my home town first",
+"zh": "先去我的家乡"
+},
+"b": {
+"en": "Visit your home town first",
+"zh": "先去你的家乡"
+}
+},
+{
+"id": "tr014",
+"a": {
+"en": "Spend a week in Paris",
+"zh": "在巴黎待一周"
+},
+"b": {
+"en": "Spend a week in Tokyo",
+"zh": "在东京待一周"
+}
+}
+],
+"love": [
+{
+"id": "lo000",
+"a": {
+"en": "A surprise date",
+"zh": "一次惊喜约会"
+},
+"b": {
+"en": "A date we plan together",
+"zh": "一起计划的约会"
+}
+},
+{
+"id": "lo001",
+"a": {
+"en": "Get a handwritten letter",
+"zh": "收到手写信"
+},
+"b": {
+"en": "Get a song written for you",
+"zh": "收到为你写的歌"
+}
+},
+{
+"id": "lo002",
+"a": {
+"en": "Hug for an hour",
+"zh": "拥抱一个小时"
+},
+"b": {
+"en": "Talk all night",
+"zh": "聊一整夜"
+}
+},
+{
+"id": "lo003",
+"a": {
+"en": "Watch the sunrise together",
+"zh": "一起看日出"
+},
+"b": {
+"en": "Watch the sunset together",
+"zh": "一起看日落"
+}
+},
+{
+"id": "lo004",
+"a": {
+"en": "Cook together",
+"zh": "一起做饭"
+},
+"b": {
+"en": "Dance together",
+"zh": "一起跳舞"
+}
+},
+{
+"id": "lo005",
+"a": {
+"en": "Have a movie night in",
+"zh": "在家看电影"
+},
+"b": {
+"en": "Go out to a concert",
+"zh": "出去看演唱会"
+}
+},
+{
+"id": "lo006",
+"a": {
+"en": "Get flowers every week",
+"zh": "每周收到花"
+},
+"b": {
+"en": "Get one big surprise a year",
+"zh": "每年一个大惊喜"
+}
+},
+{
+"id": "lo007",
+"a": {
+"en": "Know what I'm thinking",
+"zh": "知道我在想什么"
+},
+"b": {
+"en": "Know what I'm feeling",
+"zh": "知道我的感受"
+}
+},
+{
+"id": "lo008",
+"a": {
+"en": "Go back to the day we met",
+"zh": "回到我们认识的那天"
+},
+"b": {
+"en": "Skip ahead to our next meeting",
+"zh": "直接快进到下次见面"
+}
+},
+{
+"id": "lo009",
+"a": {
+"en": "Have a pet together",
+"zh": "一起养宠物"
+},
+"b": {
+"en": "Have a garden together",
+"zh": "一起种花园"
+}
+},
+{
+"id": "lo010",
+"a": {
+"en": "Say 'I love you' in my language",
+"zh": "用我的语言说“我爱你”"
+},
+"b": {
+"en": "Sing it in your language",
+"zh": "用你的语言唱出来"
+}
+},
+{
+"id": "lo011",
+"a": {
+"en": "Matching outfits for a day",
+"zh": "穿一天情侣装"
+},
+"b": {
+"en": "Matching tattoos (tiny!)",
+"zh": "纹一对小小的情侣纹身"
+}
+},
+{
+"id": "lo012",
+"a": {
+"en": "A quiet weekend at home",
+"zh": "在家安静过周末"
+},
+"b": {
+"en": "A busy weekend of adventures",
+"zh": "忙着冒险的周末"
+}
+},
+{
+"id": "lo013",
+"a": {
+"en": "Get a long voice message",
+"zh": "收到很长的语音"
+},
+"b": {
+"en": "Get a long video call",
+"zh": "打很久的视频电话"
+}
+},
+{
+"id": "lo014",
+"a": {
+"en": "Plan our dream trip",
+"zh": "计划我们的梦想旅行"
+},
+"b": {
+"en": "Plan our dream home",
+"zh": "规划我们的梦想之家"
+}
+}
+],
+"silly": [
+{
+"id": "si000",
+"a": {
+"en": "Have a tail",
+"zh": "长一条尾巴"
+},
+"b": {
+"en": "Have cat ears",
+"zh": "长一对猫耳朵"
+}
+},
+{
+"id": "si001",
+"a": {
+"en": "Talk like a pirate for a day",
+"zh": "像海盗一样说话一天"
+},
+"b": {
+"en": "Sing everything you say for a day",
+"zh": "一天里说什么都要唱出来"
+}
+},
+{
+"id": "si002",
+"a": {
+"en": "Be able to talk to animals",
+"zh": "能和动物说话"
+},
+"b": {
+"en": "Be able to talk to plants",
+"zh": "能和植物说话"
+}
+},
+{
+"id": "si003",
+"a": {
+"en": "Have a dinosaur as a pet",
+"zh": "养一只恐龙"
+},
+"b": {
+"en": "Have a dragon as a pet",
+"zh": "养一条龙"
+}
+},
+{
+"id": "si004",
+"a": {
+"en": "Fight one horse-sized duck",
+"zh": "打一只马那么大的鸭子"
+},
+"b": {
+"en": "Fight a hundred duck-sized horses",
+"zh": "打一百匹鸭子那么大的马"
+}
+},
+{
+"id": "si005",
+"a": {
+"en": "Only walk backwards",
+"zh": "只能倒着走"
+},
+"b": {
+"en": "Only walk sideways",
+"zh": "只能横着走"
+}
+},
+{
+"id": "si006",
+"a": {
+"en": "Sneeze glitter",
+"zh": "打喷嚏会喷出亮片"
+},
+"b": {
+"en": "Laugh bubbles",
+"zh": "笑的时候会冒泡泡"
+}
+},
+{
+"id": "si007",
+"a": {
+"en": "Have your life narrated",
+"zh": "有人旁白你的生活"
+},
+"b": {
+"en": "Have your life with music all the time",
+"zh": "生活里永远有背景音乐"
+}
+},
+{
+"id": "si008",
+"a": {
+"en": "Be a cat for a day",
+"zh": "当一天猫"
+},
+"b": {
+"en": "Be a bird for a day",
+"zh": "当一天鸟"
+}
+},
+{
+"id": "si009",
+"a": {
+"en": "Have hands for feet",
+"zh": "手长成脚"
+},
+"b": {
+"en": "Have feet for hands",
+"zh": "脚长成手"
+}
+},
+{
+"id": "si010",
+"a": {
+"en": "Hiccup forever",
+"zh": "永远打嗝"
+},
+"b": {
+"en": "Always feel like you're about to sneeze",
+"zh": "总觉得要打喷嚏"
+}
+},
+{
+"id": "si011",
+"a": {
+"en": "Wear pyjamas everywhere",
+"zh": "到哪里都穿睡衣"
+},
+"b": {
+"en": "Wear a suit everywhere",
+"zh": "到哪里都穿西装"
+}
+},
+{
+"id": "si012",
+"a": {
+"en": "Live in a giant teapot",
+"zh": "住在巨大的茶壶里"
+},
+"b": {
+"en": "Live in a giant shoe",
+"zh": "住在巨大的鞋子里"
+}
+},
+{
+"id": "si013",
+"a": {
+"en": "Speak only in questions",
+"zh": "只能用问句说话"
+},
+"b": {
+"en": "Speak only in rhymes",
+"zh": "说话必须押韵"
+}
+},
+{
+"id": "si014",
+"a": {
+"en": "Be the size of a mouse",
+"zh": "变成老鼠那么小"
+},
+"b": {
+"en": "Be the size of a giraffe",
+"zh": "变成长颈鹿那么高"
+}
+}
+],
+"deep": [
+{
+"id": "de000",
+"a": {
+"en": "Know the date of your future",
+"zh": "知道你未来会发生什么"
+},
+"b": {
+"en": "Never know anything ahead",
+"zh": "对未来一无所知"
+}
+},
+{
+"id": "de001",
+"a": {
+"en": "Relive your best day",
+"zh": "重温最美好的一天"
+},
+"b": {
+"en": "See a day from your future",
+"zh": "看一天你的未来"
+}
+},
+{
+"id": "de002",
+"a": {
+"en": "Be loved by many",
+"zh": "被很多人喜欢"
+},
+"b": {
+"en": "Be truly understood by one",
+"zh": "被一个人真正理解"
+}
+},
+{
+"id": "de003",
+"a": {
+"en": "Have more time",
+"zh": "有更多时间"
+},
+"b": {
+"en": "Have more money",
+"zh": "有更多钱"
+}
+},
+{
+"id": "de004",
+"a": {
+"en": "Change one thing in the past",
+"zh": "改变过去的一件事"
+},
+"b": {
+"en": "Know one thing about the future",
+"zh": "知道未来的一件事"
+}
+},
+{
+"id": "de005",
+"a": {
+"en": "Always be honest even when it hurts",
+"zh": "永远诚实，即使会伤人"
+},
+"b": {
+"en": "Sometimes tell kind lies",
+"zh": "有时说善意的谎言"
+}
+},
+{
+"id": "de006",
+"a": {
+"en": "Follow your heart",
+"zh": "跟着心走"
+},
+"b": {
+"en": "Follow your head",
+"zh": "跟着理智走"
+}
+},
+{
+"id": "de007",
+"a": {
+"en": "Live a quiet happy life",
+"zh": "过平静幸福的生活"
+},
+"b": {
+"en": "Live an exciting hard life",
+"zh": "过精彩但辛苦的生活"
+}
+},
+{
+"id": "de008",
+"a": {
+"en": "Forget your worst memory",
+"zh": "忘掉最糟糕的回忆"
+},
+"b": {
+"en": "Remember every good memory perfectly",
+"zh": "把所有美好的回忆都记得清清楚楚"
+}
+},
+{
+"id": "de009",
+"a": {
+"en": "Be the best at one thing",
+"zh": "在一件事上做到最好"
+},
+"b": {
+"en": "Be good at many things",
+"zh": "很多事都做得不错"
+}
+},
+{
+"id": "de010",
+"a": {
+"en": "Live near family",
+"zh": "住在家人附近"
+},
+"b": {
+"en": "Live where you love most",
+"zh": "住在你最喜欢的地方"
+}
+},
+{
+"id": "de011",
+"a": {
+"en": "Always know the truth",
+"zh": "永远知道真相"
+},
+"b": {
+"en": "Always feel at peace",
+"zh": "永远内心平静"
+}
+},
+{
+"id": "de012",
+"a": {
+"en": "Have one great friend",
+"zh": "有一个最好的朋友"
+},
+"b": {
+"en": "Have many good friends",
+"zh": "有很多好朋友"
+}
+},
+{
+"id": "de013",
+"a": {
+"en": "Be young forever",
+"zh": "永远年轻"
+},
+"b": {
+"en": "Be wise forever",
+"zh": "永远睿智"
+}
+},
+{
+"id": "de014",
+"a": {
+"en": "Start a new life somewhere far away",
+"zh": "去远方重新开始"
+},
+"b": {
+"en": "Make your life here better",
+"zh": "把这里的生活过得更好"
+}
+}
+]
+}
+}

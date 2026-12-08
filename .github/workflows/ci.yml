@@ -1,0 +1,83 @@
+# Every push and pull request (RFC 0001, CI/CD): the tests, the AWS wrappers
+# against the local stack's stand-ins, and the images.
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+
+  llm-proxy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python -m unittest discover -s tests -t .
+        working-directory: llm-proxy
+
+  # The real AWS SDK, against DynamoDB Local, RustFS and ElasticMQ (the
+  # same stand-ins as docker-compose.yml).
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install --no-audit --no-fund
+      - run: docker compose up -d dynamodb rustfs elasticmq init
+      - run: docker compose wait init || (docker compose logs init; exit 1)
+      - name: AWS wrappers against the stand-ins
+        run: |
+          # The compose network's names, through the ports the stand-ins publish.
+          docker compose port dynamodb 8000 >/dev/null 2>&1 || true
+          AWS_CONTRACT=1 node --test tests/aws-contract.test.js
+        env:
+          AWS_REGION: us-east-1
+          AWS_ACCESS_KEY_ID: local
+          AWS_SECRET_ACCESS_KEY: localsecret
+          AWS_ENDPOINT_URL_DYNAMODB: http://localhost:8000
+          AWS_ENDPOINT_URL_S3: http://localhost:9000
+          AWS_ENDPOINT_URL_SQS: http://localhost:9324
+          S3_FORCE_PATH_STYLE: '1'
+          TABLE_APP: bs-app
+          BUCKET_MEDIA: bs-media
+          QUEUE_JOBS_HIGH: http://localhost:9324/000000000000/bs-jobs-high
+          QUEUE_JOBS_LOW: http://localhost:9324/000000000000/bs-jobs-low
+      - if: always()
+        run: docker compose down -v
+
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t bs-core .
+      - run: docker build -t bs-llm-proxy llm-proxy
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+      - name: 'formatting (advisory; run terraform fmt -recursive infra to fix)'
+        run: terraform fmt -check -recursive -diff infra
+        continue-on-error: true
+      - run: mkdir -p lambda/authorizer/node_modules
+      - name: validate
+        run: |
+          for d in infra/envs/dev infra/bootstrap; do
+            (cd "$d" && terraform init -backend=false -input=false > /dev/null && terraform validate)
+          done

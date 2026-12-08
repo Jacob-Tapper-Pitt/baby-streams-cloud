@@ -1,0 +1,37 @@
+# Take everything down (RFC 0001): every resource Terraform made, so nothing
+# keeps spending the account's credits. The state bucket and the deploy role
+# (infra/bootstrap) stay, so a push to main brings it all back.
+name: destroy
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "destroy" to take everything down (uploads and data included)'
+        required: true
+permissions:
+  id-token: write
+  contents: read
+env:
+  AWS_REGION: us-east-1
+  TF_IN_AUTOMATION: "1"
+jobs:
+  destroy:
+    if: github.event.inputs.confirm == 'destroy'
+    runs-on: ubuntu-latest
+    environment: aws
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p lambda/authorizer/node_modules
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+          terraform_wrapper: false
+      - working-directory: infra/envs/dev
+        run: |
+          terraform init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+          terraform destroy -input=false -auto-approve
+      - run: echo "### Everything is down. A push to main (or running deploy) brings it back." >> "$GITHUB_STEP_SUMMARY"

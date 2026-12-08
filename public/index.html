@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#16152A" />
+<meta name="referrer" content="no-referrer" />
+<title>Baby Streams</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="manifest" href="manifest.json" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/home.css" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body class="home-page">
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4.5 4.5M12 4l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2.5l2.1 7.4 7.4 2.1-7.4 2.1L12 21.5l-2.1-7.4L2.5 12l7.4-2.1z"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9.3v5.4a.5.5 0 0 0 .76.43l4.3-2.7a.5.5 0 0 0 0-.86l-4.3-2.7a.5.5 0 0 0-.76.43z"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 5h12M8.5 2.5h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 5.5v-.5a2 2 0 0 0-2-2H6a2.5 2.5 0 0 0-2.5 2.5V13a2 2 0 0 0 2 2h.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5m0 0L8 7.5m4-4l4 4M6 11H5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 5 20h14a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 19 11h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11m0-11l-11 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 5h3.5A1.5 1.5 0 0 1 19 6.5v11a1.5 1.5 0 0 1-1.5 1.5H14M10 8l-4 4 4 4M6 12h9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 5v4h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="home">
+  <header class="masthead">
+    <a class="wordmark" href="/">Baby Streams</a>
+    <div class="account" id="account" hidden>
+      <span class="account-email" id="accountEmail"></span>
+      <a class="btn quiet small" id="statusLink" href="/status.html">Status</a>
+      <button type="button" class="btn quiet small" id="signOut"><svg class="i"><use href="#i-out"/></svg><span>Sign out</span></button>
+    </div>
+  </header>
+
+  <section class="welcome" id="signinPanel" aria-labelledby="signinHeading" hidden>
+    <div class="welcome-text">
+      <p class="welcome-lede">A room for two, wherever you both are.</p>
+      <p class="welcome-zh" lang="zh-Hans">你们两个人的放映厅，隔得再远也一样。</p>
+      <p class="welcome-body">Upload a film, send one link, and watch the same moment together. Chat is translated between English and Chinese as you go.</p>
+    </div>
+    <form class="envelope signin-card" id="signinForm" autocomplete="on">
+      <h1 id="signinHeading">Sign in</h1>
+      <label class="field"><span>Email</span><input id="signinEmail" type="email" autocomplete="username" required /></label>
+      <label class="field" id="passwordField"><span>Password</span><input id="hostPassword" type="password" autocomplete="current-password" minlength="8" required /></label>
+      <label class="field" id="codeField" hidden><span>The code we emailed you</span><input id="signinCode" inputmode="numeric" autocomplete="one-time-code" /></label>
+      <button type="submit" class="btn primary wide" id="signinBtn">Sign in</button>
+      <p class="form-msg" id="signinMsg" role="alert"></p>
+      <button type="button" class="btn link" id="signinMode">New here? Create an account</button>
+    </form>
+  </section>
+
+  <main class="console" id="console" hidden>
+    <section class="room" id="ourPanel" aria-labelledby="ourHeading">
+      <div class="room-main">
+        <h1 id="ourHeading">Our room</h1>
+        <p class="room-now" id="ourNow">Nothing playing yet.</p>
+        <p class="room-presence" id="ourPresence"></p>
+        <a class="btn primary" id="openOur" href="#"><svg class="i"><use href="#i-play"/></svg>Open our room</a>
+      </div>
+      <div class="envelope invite">
+        <p class="postmark" id="postmark" aria-live="off"></p>
+        <h2>Your partner’s link</h2>
+        <p class="invite-note">They keep this one. Bookmark it once and it always opens your room.</p>
+        <div class="link-box">
+          <input id="guestLink" type="text" readonly aria-label="Your partner’s link" />
+          <button type="button" class="btn small" id="copyGuest"><svg class="i"><use href="#i-copy"/></svg><span>Copy</span></button>
+        </div>
+        <div class="invite-actions">
+          <button type="button" class="btn small" id="copyWeChat"><svg class="i"><use href="#i-copy"/></svg><span>Copy for WeChat</span></button>
+          <button type="button" class="btn small" id="showQr">QR code</button>
+          <button type="button" class="btn small" id="shareGuest" hidden><svg class="i"><use href="#i-share"/></svg><span>Share</span></button>
+          <button type="button" class="btn small quiet" id="resetGuest">Replace the link</button>
+        </div>
+        <p class="form-msg" id="ourMsg" role="status"></p>
+      </div>
+    </section>
+
+    <div class="columns">
+      <div class="col-main">
+        <section class="block" id="continuePanel" hidden aria-labelledby="continueHeading">
+          <h2 id="continueHeading">Continue watching</h2>
+          <ol class="mini-list" id="continueList"></ol>
+        </section>
+
+        <section class="block library" aria-labelledby="libHeading">
+          <div class="block-head">
+            <h2 id="libHeading">Your library</h2>
+            <label class="search" id="searchWrap" hidden>
+              <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+              <input id="search" type="search" placeholder="Search" aria-label="Search your library" />
+            </label>
+          </div>
+          <div class="library-list" id="libraryList" role="radiogroup" aria-labelledby="libHeading">
+            <p class="library-state" id="libraryState">Loading your library…</p>
+          </div>
+          <div class="pick-bar" id="pickBar" hidden>
+            <div class="pick-text"><span class="pick-label">Selected</span><strong id="pickedLabel"></strong></div>
+            <div class="episode-pick" id="episodePick" hidden>
+              <label for="episodeSelect">Start at</label>
+              <select id="episodeSelect"></select>
+            </div>
+            <div class="pick-actions">
+              <button type="button" class="btn primary" id="watchBtn"><svg class="i"><use href="#i-play"/></svg><span>Watch in our room</span></button>
+              <button type="button" class="btn quiet small" id="tempRoomBtn" title="A one-off room with its own link, forgotten after two days empty">Separate room</button>
+            </div>
+            <p class="form-msg" id="pickMsg" role="alert"></p>
+          </div>
+          <details class="add-link" id="addLink">
+            <summary><svg class="i" aria-hidden="true"><use href="#i-link"/></svg>Add a stream link (HLS or MP4)</summary>
+            <form id="linkForm" autocomplete="off">
+              <label class="field"><span>Link</span><input id="linkUrl" type="url" inputmode="url" placeholder="https://…/index.m3u8" required /></label>
+              <label class="field"><span>Title (optional)</span><input id="linkTitle" type="text" maxlength="120" /></label>
+              <label class="field"><span>Subtitle links (optional, one per line: .vtt, .srt, .ass)</span><textarea id="linkSubs" rows="2" placeholder="https://…/english.vtt"></textarea></label>
+              <label class="field"><span>Subtitle files (optional)</span><input id="linkSubFiles" type="file" accept=".srt,.vtt,.ass,.ssa,text/*" multiple /></label>
+              <details class="advanced">
+                <summary>Headers the stream needs</summary>
+                <label class="field"><span>Referer</span><input id="linkReferer" type="url" placeholder="https://site-the-stream-is-on/" /></label>
+                <label class="field"><span>User-Agent</span><input id="linkUA" type="text" /></label>
+              </details>
+              <button type="submit" class="btn primary" id="linkAdd">Check and add</button>
+              <p class="form-msg" id="linkMsg" role="status"></p>
+              <p class="hint">Only add streams you’re allowed to watch. They’re passed through your space, so your partner can watch even where the original site is blocked.</p>
+            </form>
+          </details>
+        </section>
+
+        <section class="block" id="togetherPanel" hidden aria-labelledby="togetherHeading">
+          <h2 id="togetherHeading">Watched together</h2>
+          <ol class="mini-list" id="togetherList"></ol>
+        </section>
+      </div>
+
+      <aside class="col-side">
+        <section class="block uploads" id="uploadPanel" hidden aria-labelledby="uploadHeading">
+          <h2 id="uploadHeading">Add videos</h2>
+          <label class="drop" id="dropZone" tabindex="0">
+            <svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>
+            <span class="drop-main">Drop videos here, or choose them</span>
+            <span class="drop-sub" id="dropSub"></span>
+            <input type="file" id="uploadInput" multiple accept="video/*,.mkv,.avi,.ts,.m2ts,.mts,.webm,.srt,.ass,.ssa,.vtt" hidden />
+          </label>
+          <p class="hint" id="uploadHint">Each video is converted for smooth playback on any phone, then appears in your library. Subtitle files with the same name come along.</p>
+          <ol class="upload-list" id="uploadList"></ol>
+        </section>
+
+        <section class="block" id="watchlistPanel" hidden aria-labelledby="watchlistHeading">
+          <h2 id="watchlistHeading">Want to watch</h2>
+          <ol class="mini-list" id="watchlistList"></ol>
+        </section>
+
+        <section class="block usage" id="usagePanel" hidden aria-labelledby="usageHeading">
+          <h2 id="usageHeading">This month’s AI</h2>
+          <div class="meter"><span id="usageBar"></span></div>
+          <p class="hint" id="usageText"></p>
+          <p class="hint" id="usageFeatures"></p>
+        </section>
+
+        <section class="block" id="recentPanel" hidden aria-labelledby="recentHeading">
+          <h2 id="recentHeading">Separate rooms</h2>
+          <ol class="mini-list" id="recentList"></ol>
+          <form class="join" id="joinForm" autocomplete="off">
+            <label class="field"><span>Room</span><input id="joinRoom" maxlength="6" placeholder="ABC234" /></label>
+            <label class="field"><span>Host token</span><input id="joinToken" /></label>
+            <button type="submit" class="btn small">Open</button>
+            <p class="form-msg" id="joinMsg" role="alert"></p>
+          </form>
+        </section>
+
+        <details class="block devices" id="devicesPanel">
+          <summary>Signed-in devices</summary>
+          <p class="hint">Lost a phone, or signed in somewhere you shouldn’t have? This signs you out on every device, this one too.</p>
+          <button type="button" class="btn small" id="signOutEverywhere">Sign out everywhere</button>
+        </details>
+      </aside>
+    </div>
+  </main>
+<section class="panel ready" id="readyPanel" aria-labelledby="readyHeading" hidden>
+        <div class="ready-head">
+          <h2 id="readyHeading">Separate room ready</h2>
+          <button type="button" class="icon-btn small" id="readyClose" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button>
+        </div>
+        <p class="ready-title" id="readyTitle"></p>
+        <label class="field">
+          <span>Its guest link</span>
+          <div class="link-box">
+            <input id="tempGuestLink" type="text" readonly />
+            <button type="button" class="btn small" id="copyTemp"><svg class="i"><use href="#i-copy"/></svg><span>Copy</span></button>
+          </div>
+        </label>
+        <div class="ready-actions"><a class="btn primary" id="openTemp" href="#"><svg class="i"><use href="#i-play"/></svg>Open as host</a></div>
+        <p class="hint">Forgotten after it has sat empty for two days. Our room never is.</p>
+      </section>
+<div class="qr-overlay" id="qrOverlay" hidden>
+  <div class="panel qr-panel" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <h2 id="qrTitle">Your guest's QR code</h2>
+    <div class="qr-box" id="qrBox"></div>
+    <p class="hint">Take a picture of it, or save it, and send it in WeChat. Scanning it opens Our room. It changes only if you replace the link.</p>
+    <div class="ready-actions"><button type="button" class="btn primary" id="qrSave">Save image</button><button type="button" class="btn" id="qrClose">Close</button></div>
+  </div>
+</div>
+<script src="js/auth.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/art.js"></script>
+<script src="js/home.js"></script>
+<script src="js/uploads.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "bs-pipeline",
+  "private": true,
+  "description": "The upload pipeline's steps: parse, build the MediaConvert job, register (RFC 0001). The AWS SDK comes with the Lambda runtime.",
+  "main": "index.js"
+}

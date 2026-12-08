@@ -1,0 +1,87 @@
+# A push to main deploys (RFC 0001, CI/CD): the images to ECR, Terraform,
+# the site to S3. GitHub's OIDC token becomes the deploy role (no AWS keys
+# stored). Until the repository variables are set (see the README), it skips.
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+permissions:
+  id-token: write
+  contents: read
+env:
+  AWS_REGION: us-east-1
+  TF_IN_AUTOMATION: "1"
+  TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
+  TF_VAR_translate_enabled: ${{ vars.TRANSLATE_ENABLED || 'false' }}
+  TF_VAR_transcribe_enabled: ${{ vars.TRANSCRIBE_ENABLED || 'false' }}
+
+jobs:
+  deploy:
+    if: vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install --no-audit --no-fund
+      - run: npm install --omit=dev --no-audit --no-fund
+        working-directory: lambda/authorizer
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+          terraform_wrapper: false
+
+      - name: terraform init
+        working-directory: infra/envs/dev
+        run: terraform init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+
+      - name: the image repositories first
+        working-directory: infra/envs/dev
+        run: terraform apply -input=false -auto-approve -target=module.ecr
+
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+      - name: build and push the images
+        working-directory: infra/envs/dev
+        run: |
+          CORE=$(terraform output -raw ecr_core)
+          PROXY=$(terraform output -raw ecr_llm_proxy)
+          docker build -t "$CORE:${{ github.sha }}" -t "$CORE:latest" ../../..
+          docker build -t "$PROXY:${{ github.sha }}" -t "$PROXY:latest" ../../../llm-proxy
+          docker push --all-tags "$CORE"
+          docker push --all-tags "$PROXY"
+
+      - name: terraform apply
+        working-directory: infra/envs/dev
+        run: terraform apply -input=false -auto-approve -var "image_tag=${{ github.sha }}"
+
+      - name: the site to S3, then CloudFront's cache cleared
+        run: |
+          cd infra/envs/dev
+          WEB=$(terraform output -raw web_bucket)
+          DIST=$(terraform output -raw distribution_id)
+          SITE=$(terraform output -raw site_url)
+          cd ../../..
+          node scripts/build-web.js dist/web
+          # Pages and code: always checked again; everything else: cached for a day.
+          aws s3 sync dist/web "s3://$WEB" --delete --exclude "*" --include "*.html" --include "*.js" --include "*.css" --include "*.json" --include "*.webmanifest" --cache-control "no-cache"
+          aws s3 sync dist/web "s3://$WEB" --delete --exclude "*.html" --exclude "*.js" --exclude "*.css" --exclude "*.json" --exclude "*.webmanifest" --cache-control "public, max-age=86400"
+          aws cloudfront create-invalidation --distribution-id "$DIST" --paths "/*" > /dev/null
+          echo "### Deployed: $SITE" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: smoke test (every path from the outside)
+        working-directory: infra/envs/dev
+        run: |
+          aws cloudfront wait distribution-deployed --id "$(terraform output -raw distribution_id)" || true
+          node ../../../scripts/smoke.js "$(terraform output -raw site_url)"

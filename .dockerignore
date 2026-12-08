@@ -1,0 +1,12 @@
+node_modules
+.git
+.env
+*.log
+data
+tests
+docs
+infra
+dist
+llm-proxy
+lambda
+pipeline

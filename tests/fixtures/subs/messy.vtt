@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:05.000 --> 00:00:04.000
+backwards time
+
+00:00:01.000 --> 00:00:30.000
+<font color="red">far too long</font> <b>bold</b>
+
+00:00:01.000 --> 00:00:30.000
+<font color="red">far too long</font> <b>bold</b>
+
+1:02.500 --> 1:04.000
+short stamp <script>alert(1)</script>

@@ -1,0 +1,7 @@
+# Copy to dev.tfvars (it's git-ignored) for local `terraform apply -var-file=dev.tfvars`.
+# The deploy workflow passes these from GitHub's repository variables instead.
+alert_email        = "you@example.com"
+monthly_budget_usd = 40
+# A paid-plan account can switch these on:
+# translate_enabled  = true
+# transcribe_enabled = true

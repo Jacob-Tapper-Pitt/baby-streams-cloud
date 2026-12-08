@@ -1,0 +1,7 @@
+{
+  "name": "bs-authorizer",
+  "private": true,
+  "description": "API Gateway REQUEST authorizer: an owner's Cognito ID token or a room's invite token (RFC 0001).",
+  "main": "index.js",
+  "dependencies": { "aws-jwt-verify": "^4.0.0" }
+}

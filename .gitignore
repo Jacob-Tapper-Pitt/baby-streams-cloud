@@ -1,0 +1,15 @@
+node_modules/
+.env
+videos/**
+!videos/incoming/
+!videos/incoming/.gitkeep
+!videos/prepared/
+!videos/prepared/.gitkeep
+*.log
+data/*
+!data/.gitkeep
+infra/**/.terraform/
+infra/**/.build/
+infra/**/*.tfstate*
+infra/**/dev.tfvars
+.terraform.lock.hcl

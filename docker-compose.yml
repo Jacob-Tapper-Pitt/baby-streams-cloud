@@ -1,0 +1,109 @@
+# Baby Streams Cloud on your machine (RFC 0001, "local development uses
+# Docker Compose for parity"): the same images and code paths as AWS, with
+# stand-ins for the managed services.
+#
+#   docker compose up --build        then http://localhost:3000
+#   docker compose --profile vllm up --build   the real model (vLLM on the CPU; slow, ~4 GB)
+#
+# AWS service → here:  DynamoDB → dynamodb (DynamoDB Local) · S3 → rustfs ·
+# SQS → elasticmq · Cognito, Polly, Translate, Transcribe → LOCAL_STUBS in
+# core and worker (the sign-up code is printed in core's log) · CloudFront's
+# cookie check → MEDIA_LOCAL in core · API Gateway's part for the
+# llm-proxy → LOCAL_GATEWAY in core · vLLM → llm-mock (or vllm).
+# The upload pipeline (Step Functions, MediaConvert) is replaced locally by
+# LOCAL_PIPELINE: the worker converts uploads with ffmpeg into the same package.
+x-aws-env: &aws-env
+  AWS_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: local
+  AWS_SECRET_ACCESS_KEY: localsecret
+  AWS_ENDPOINT_URL_DYNAMODB: http://dynamodb:8000
+  AWS_ENDPOINT_URL_S3: http://rustfs:9000
+  AWS_ENDPOINT_URL_SQS: http://elasticmq:9324
+  S3_FORCE_PATH_STYLE: "1"
+  S3_PUBLIC_ENDPOINT: http://localhost:9000
+  TABLE_APP: bs-app
+  TABLE_USAGE: bs-usage
+  BUCKET_MEDIA: bs-media
+  QUEUE_JOBS_HIGH: http://elasticmq:9324/000000000000/bs-jobs-high
+  QUEUE_JOBS_LOW: http://elasticmq:9324/000000000000/bs-jobs-low
+  INTERNAL_SECRET: local-internal-secret
+  ORIGIN_VERIFY_SECRET: local-origin-secret
+  AUTH_DEV_SECRET: local-auth-secret
+  LLM_URL: http://llm-proxy:8080
+  LOCAL_STUBS: "1"
+  LOCAL_PIPELINE: "1"   # uploads converted by the worker with ffmpeg (MediaConvert's job in AWS)
+
+services:
+  core:
+    init: true
+    build: .
+    ports: ["3000:3000"]
+    environment:
+      <<: *aws-env
+      PUBLIC_ORIGIN: http://localhost:3000
+      CSP_CONNECT_EXTRA: http://localhost:9000   # the browser uploads straight to the storage
+      MEDIA_LOCAL: "1"
+      LOCAL_GATEWAY: "1"
+      SERVICE_NAME: core
+    depends_on:
+      init: { condition: service_completed_successfully }
+      llm-proxy: { condition: service_started }
+  worker:
+    init: true
+    build: .
+    command: ["node", "worker.js"]
+    environment:
+      <<: *aws-env
+      CORE_URL: http://core:3000
+      SERVICE_NAME: worker
+    depends_on:
+      init: { condition: service_completed_successfully }
+      core: { condition: service_started }
+  llm-proxy:
+    init: true
+    build: ./llm-proxy
+    environment:
+      <<: *aws-env
+      VLLM_URL: ${VLLM_URL:-http://llm-mock:8000}
+      LLM_MODEL: Qwen/Qwen2.5-1.5B-Instruct
+      MONTHLY_TOKEN_QUOTA: "2000000"
+    depends_on:
+      init: { condition: service_completed_successfully }
+  llm-mock:
+    init: true
+    image: python:3.12-slim
+    command: ["python", "/srv/mock_vllm.py"]
+    volumes: ["./llm-proxy/mock_vllm.py:/srv/mock_vllm.py:ro"]
+  vllm:
+    profiles: ["vllm"]
+    # vLLM's CPU image (check docs.vllm.ai for the current one); VLLM_URL=http://vllm:8000 points the proxy at it.
+    image: ${VLLM_CPU_IMAGE:-public.ecr.aws/q9t5s3a7/vllm-cpu-release-repo:latest}
+    command: ["--model", "Qwen/Qwen2.5-1.5B-Instruct", "--dtype", "bfloat16", "--max-model-len", "4096"]
+    environment: { VLLM_CPU_KVCACHE_SPACE: "4" }
+    shm_size: "4g"
+  dynamodb:
+    image: amazon/dynamodb-local:latest
+    ports: ["8000:8000"]   # CI's contract tests reach it from the runner
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-inMemory"]
+  # S3's stand-in. (MinIO's community images were withdrawn in 2025; RustFS is S3-compatible.)
+  rustfs:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: local
+      RUSTFS_SECRET_KEY: localsecret
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CORS_ALLOWED_ORIGINS: http://localhost:3000
+    ports: ["9000:9000", "9001:9001"]
+  elasticmq:
+    image: softwaremill/elasticmq-native:latest
+    ports: ["9324:9324"]
+  init:
+    image: amazon/aws-cli:latest
+    entrypoint: ["/bin/sh", "/init.sh"]
+    environment:
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: localsecret
+    volumes: ["./scripts/local/init.sh:/init.sh:ro"]
+    depends_on: [dynamodb, rustfs, elasticmq]

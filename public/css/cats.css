@@ -1,0 +1,52 @@
+/* The cast's animations (spec 22.4.8, D-155): gentle loops, seamless, 3–8 s. */
+.cats-svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.cats-svg g, .cats-svg path, .cats-svg rect { transform-box: fill-box; }
+.cats-svg .cat-eyes { transform-origin: center; animation: cat-blink 5s infinite; }
+.cats-svg .cat-mochi .cat-eyes { animation-delay: -1.3s; }
+.cats-svg .cat-sesame .cat-eyes { animation-delay: -3.1s; }
+@keyframes cat-blink { 0%, 46%, 50%, 100% { transform: scaleY(1); } 48% { transform: scaleY(0.1); } }
+.cats-svg .cat-tail { transform-origin: 0% 100%; animation: cat-tail 4s ease-in-out infinite; }
+@keyframes cat-tail { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-7deg); } }
+.cats-svg .cat-breathe { transform-origin: 50% 100%; animation: cat-breathe 4s ease-in-out infinite; }
+@keyframes cat-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, 1.06); } }
+.cats-svg .z { opacity: 0; animation: cat-z 4s ease-out infinite; }
+.cats-svg .z1 { animation-delay: 1.3s; } .cats-svg .z2 { animation-delay: 2.6s; }
+@keyframes cat-z { 0% { opacity: 0; translate: 0 6px; } 20% { opacity: .9; } 80% { opacity: .6; } 100% { opacity: 0; translate: 6px -14px; } }
+.cats-svg .bob { transform-origin: 50% 100%; animation: cat-bob 1.2s ease-in-out infinite; }
+@keyframes cat-bob { 0%, 100% { transform: rotate(-5deg) translateY(0); } 50% { transform: rotate(5deg) translateY(2px); } }
+.cats-svg .float-note { animation: cat-note 4s ease-in-out infinite; }
+.cats-svg .float-note.n2 { animation-delay: -2s; }
+@keyframes cat-note { 0% { opacity: 0; translate: 0 10px; } 25% { opacity: 1; } 75% { opacity: .8; } 100% { opacity: 0; translate: 8px -22px; } }
+.cats-svg .swipe { transform-origin: 10% 95%; animation: cat-swipe 2.4s ease-in-out infinite; }
+@keyframes cat-swipe { 0%, 60%, 100% { transform: rotate(0deg); } 72% { transform: rotate(22deg); } 84% { transform: rotate(-4deg); } }
+.cats-svg .batted-note { animation: cat-batted 2.4s ease-in-out infinite; }
+@keyframes cat-batted { 0%, 66%, 100% { translate: 0 0; rotate: 0deg; } 76% { translate: 10px -8px; rotate: 14deg; } 90% { translate: 2px -2px; rotate: -4deg; } }
+.cats-svg .sway { transform-origin: 50% 100%; animation: cat-sway 3s ease-in-out infinite; }
+@keyframes cat-sway { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } }
+.cats-svg .spark { transform-origin: center; animation: cat-spark 2.4s ease-in-out infinite; }
+.cats-svg .spark.s1 { animation-delay: -.8s; } .cats-svg .spark.s2 { animation-delay: -1.6s; }
+@keyframes cat-spark { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.1); } }
+.cats-svg .wave-a { transform-origin: 10% 95%; animation: cat-wave 1.6s ease-in-out infinite; }
+.cats-svg .wave-b { transform-origin: 10% 95%; animation: cat-wave 1.6s ease-in-out infinite; animation-delay: -.8s; }
+@keyframes cat-wave { 0%, 100% { rotate: -16deg; } 50% { rotate: 18deg; } }
+.cats-svg .peek { animation: cat-peek 6s ease-in-out infinite; }
+@keyframes cat-peek { 0%, 12% { translate: 0 64px; } 26%, 74% { translate: 0 0; } 88%, 100% { translate: 0 64px; } }
+.cats-svg .look { transform-origin: 50% 100%; animation: cat-look 6s ease-in-out infinite; }
+@keyframes cat-look { 0%, 30% { rotate: 0deg; } 40%, 48% { rotate: -9deg; } 58%, 66% { rotate: 9deg; } 76%, 100% { rotate: 0deg; } }
+.cats-svg .box-flap-l, .cats-svg .box-flap-r { transform-origin: 50% 100%; animation: cat-flap 6s ease-in-out infinite; }
+@keyframes cat-flap { 0%, 12%, 88%, 100% { rotate: 0deg; } 22% { rotate: -3deg; } 30% { rotate: 2deg; } }
+.cats-svg .stretch { transform-origin: 50% 100%; animation: cat-stretch 6s ease-in-out infinite; }
+.cats-svg .stretch .cat-mouth { animation: cat-yawn 6s ease-in-out infinite; transform-origin: center; }
+@keyframes cat-stretch { 0%, 100% { transform: scale(1, 1); } 40%, 55% { transform: scale(1.12, .9); } }
+@keyframes cat-yawn { 0%, 30%, 70%, 100% { transform: scale(0.2); } 42%, 56% { transform: scale(1); } }
+.cats-svg .sway-a, .cats-svg .sway-b, .cats-svg .sway-c { animation: cat-trio 4s ease-in-out infinite; }
+.cats-svg .sway-b { animation-delay: -.4s; } .cats-svg .sway-c { animation-delay: -.8s; }
+@keyframes cat-trio { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
+.cats-svg .lean-a { transform-origin: 50% 100%; animation: cat-lean 6s ease-in-out infinite; }
+.cats-svg .lean-b { transform-origin: 50% 100%; animation: cat-lean 6s ease-in-out infinite reverse; }
+@keyframes cat-lean { 0%, 100% { rotate: 0deg; } 50% { rotate: 2.5deg; } }
+.cats-svg .screen-glow { animation: cat-screen 3.2s steps(1) infinite; }
+.cats-svg .screen-light { animation: cat-screen-light 3.2s steps(1) infinite; }
+@keyframes cat-screen { 0%, 100% { opacity: 1; } 30% { opacity: .82; } 55% { opacity: .95; } 80% { opacity: .78; } }
+@keyframes cat-screen-light { 0%, 100% { opacity: .05; } 30% { opacity: .02; } 55% { opacity: .06; } 80% { opacity: .03; } }
+@media (prefers-reduced-motion: reduce) { .cats-svg *, .cats-svg { animation: none !important; } .cats-svg .z { opacity: .7; } .cats-svg .peek { translate: 0 0; } }

@@ -1,0 +1,114 @@
+{
+  "Comment": "Baby Streams upload pipeline (RFC 0001, as built): an upload's original in S3 → Convert (the worker service: ffprobe, text subtitles out, ffmpeg to fMP4 HLS with every audio language, a poster) → registered in bs-app → core told. Placeholders are filled by Terraform's templatefile().",
+  "StartAt": "Parse",
+  "States": {
+    "Parse": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${parse_arn}",
+        "Payload.$": "$"
+      },
+      "ResultSelector": {
+        "ok.$": "$.Payload.ok",
+        "upload.$": "$.Payload.upload"
+      },
+      "Next": "IsUpload"
+    },
+    "IsUpload": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.ok",
+          "BooleanEquals": true,
+          "Next": "Convert"
+        }
+      ],
+      "Default": "NotAnUpload"
+    },
+    "NotAnUpload": {
+      "Type": "Succeed"
+    },
+    "Convert": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sqs:sendMessage.waitForTaskToken",
+      "Parameters": {
+        "QueueUrl": "${convert_queue_url}",
+        "MessageBody": {
+          "kind": "convert",
+          "taskToken.$": "$$.Task.Token",
+          "upload.$": "$.upload"
+        }
+      },
+      "TimeoutSeconds": 21600,
+      "HeartbeatSeconds": 900,
+      "ResultPath": "$.convert",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.Timeout"
+          ],
+          "MaxAttempts": 1
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Failed"
+        }
+      ],
+      "Next": "Register"
+    },
+    "Register": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${register_arn}",
+        "Payload": {
+          "upload.$": "$.upload",
+          "fields.$": "$.convert.fields"
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Failed"
+        }
+      ],
+      "End": true
+    },
+    "Failed": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${fail_arn}",
+        "Payload": {
+          "upload.$": "$.upload",
+          "error.$": "$.error"
+        }
+      },
+      "Next": "Fail"
+    },
+    "Fail": {
+      "Type": "Fail",
+      "Error": "ConversionFailed",
+      "Cause": "The upload could not be converted; its title is marked failed."
+    }
+  }
+}
