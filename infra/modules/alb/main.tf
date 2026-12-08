@@ -15,7 +15,7 @@ resource "aws_security_group" "alb" {
   name_prefix = "${var.name}-alb-"
   vpc_id      = var.vpc_id
   ingress {
-    description = "CloudFront's VPC origin, API Gateway's VPC link, the register Lambda: all inside the VPC"
+    description = "the CloudFront VPC origin, the API Gateway VPC link, the register Lambda: all inside the VPC"
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"

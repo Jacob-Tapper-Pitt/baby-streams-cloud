@@ -132,7 +132,7 @@ resource "aws_security_group" "tasks" {
     cidr_blocks = [var.vpc_cidr]
   }
   egress {
-    description = "out: AWS APIs, the model's weights, OpenSubtitles, TURN"
+    description = "out: AWS APIs, the model weights, OpenSubtitles, TURN"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
@@ -265,7 +265,7 @@ resource "aws_ecs_task_definition" "llm" {
   memory                   = var.llm_memory
   execution_role_arn       = aws_iam_role.execution.arn
   task_role_arn            = aws_iam_role.llm.arn
-  ephemeral_storage { size_in_gib = 60 } # the model's weights
+  ephemeral_storage { size_in_gib = 60 } # the model weights
   runtime_platform {
     operating_system_family = "LINUX"
     cpu_architecture        = "X86_64"

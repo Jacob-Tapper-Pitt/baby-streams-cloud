@@ -1,7 +1,7 @@
 # The upload pipeline (RFC 0001, as built): S3's "Object Created" for an
 # upload's original → EventBridge → Step Functions: Parse (Lambda) →
 # Convert (the worker, through SQS with a task token) → Register (Lambda:
-# bs-app, then core's /internal route) → done; anything failing → Failed.
+# bs-app, then the core /internal route) → done; anything failing → Failed.
 variable "name" { type = string }
 variable "vpc_id" { type = string }
 variable "vpc_cidr" { type = string }
@@ -42,7 +42,7 @@ resource "aws_security_group" "fn" {
   name_prefix = "${var.name}-pipeline-"
   vpc_id      = var.vpc_id
   egress {
-    description = "core's /internal route on the ALB; DynamoDB through its gateway endpoint"
+    description = "the core /internal route on the ALB; DynamoDB through its gateway endpoint"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
