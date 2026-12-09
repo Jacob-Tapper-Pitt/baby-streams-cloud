@@ -66,6 +66,9 @@ jobs:
         working-directory: infra/envs/dev
         run: terraform apply -input=false -auto-approve -var "image_tag=${{ github.sha }}"
 
+      - name: wait for the new core task to be up (the one task restarts on each deploy)
+        run: aws ecs wait services-stable --cluster bs --services core
+
       - name: the site to S3, then CloudFront's cache cleared
         run: |
           cd infra/envs/dev

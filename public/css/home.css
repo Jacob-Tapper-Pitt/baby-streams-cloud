@@ -44,7 +44,9 @@ html:has(body.home-page) { background: #1f1226; overflow-x: hidden; }
 
 /* ---- the tree and its petals (blossom.js) ------------------------------ */
 .blossom { pointer-events: none; }
-.blossom-tree { display: block; width: 100%; height: auto; }
+.blossom picture { display: block; }
+.blossom-tree { display: block; width: 100%; height: auto; transform-origin: 50% 96%; animation: tree-sway 9s ease-in-out infinite alternate; }
+@keyframes tree-sway { from { transform: rotate(-0.7deg); } to { transform: rotate(0.7deg); } }
 .petals { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
 .petal { position: absolute; top: -40px; left: var(--x); width: var(--size); height: var(--size);
   animation: petal-fall var(--dur) linear var(--delay) infinite; will-change: transform; }
@@ -65,6 +67,9 @@ html:has(body.home-page) { background: #1f1226; overflow-x: hidden; }
 .home-page .wordmark { color: var(--ink); }
 .account { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 0.9rem; min-width: 0; }
 .account-email { margin-right: 6px; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* "Your space is starting up" (after a deploy) */
+.starting-up { margin: 0 0 18px; padding: 10px 14px; border-radius: 10px; background: var(--wine); border: 1px solid var(--rule); color: var(--ink-soft); font-size: 0.9rem; }
 
 /* ---- buttons and fields ------------------------------------------------- */
 .home-page .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45em; border: 1px solid var(--rule); background: var(--wine-up); color: var(--ink);
@@ -99,10 +104,10 @@ html:has(body.home-page) { background: #1f1226; overflow-x: hidden; }
 .signin-card h1 { font-size: 1.45rem; margin-bottom: 16px; }
 .signin-card #signinMode { margin-top: 14px; }
 .welcome .blossom { align-self: stretch; display: grid; align-items: end; }
-.welcome .blossom-tree { max-height: 82vh; }
+.welcome .blossom-tree { max-height: 80vh; width: auto; max-width: 100%; margin-left: auto; }
 
 /* ---- signed in: the room and its red envelope ----------------------------------- */
-.room { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1.15fr); gap: 0 20px; align-items: center; margin-bottom: 34px; }
+.room { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 170px minmax(0, 1.2fr); gap: 0 20px; align-items: center; margin-bottom: 34px; }
 .room-main { grid-column: 1; grid-row: 1; }
 .room .invite { grid-column: 3; grid-row: 1; }
 .room-main { display: grid; gap: 10px; justify-items: start; }
@@ -113,24 +118,41 @@ html:has(body.home-page) { background: #1f1226; overflow-x: hidden; }
 .room-presence.on::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--rose-light); margin-right: 8px; }
 .room-main .btn.primary { margin-top: 6px; padding: 11px 20px; }
 /* the plum tree between them, its branches reaching over the envelope */
-.room .blossom { grid-column: 2 / 4; grid-row: 1; align-self: end; justify-self: start; width: 300px; margin: 0 0 -30px -40px; z-index: 0; }
+.room .blossom { grid-column: 2; grid-row: 1; align-self: end; justify-self: center; width: 210px; margin: 0 -30px -8px; z-index: 0; }
 
-.envelope { position: relative; z-index: 1; background: var(--seal); color: #fbe7ec; border-radius: 14px; padding: 60px 22px 20px; overflow: hidden; }
-/* the flap: a solid darker red arc across the top */
-.envelope::before { content: ""; position: absolute; left: -10%; right: -10%; top: -120px; height: 160px; background: var(--seal-deep); border-radius: 0 0 50% 50%; }
-.envelope > * { position: relative; }
-.invite h2 { color: #fff3f6; margin-bottom: 4px; }
-.invite-note { color: #f6cdd6; font-size: 0.88rem; margin: 0 0 14px; max-width: 40ch; }
-/* the seal (方印): a rounded square stamp with both clocks */
-.postmark { position: absolute; top: 14px; right: 16px; z-index: 2; margin: 0; min-width: 118px; padding: 7px 10px; text-align: center; white-space: pre-line;
-  font-family: var(--serif); font-size: 0.78rem; line-height: 1.35; color: var(--gold); border: 2px solid var(--gold); border-radius: 10px; transform: rotate(-6deg); }
-.invite .btn { background: var(--seal-deep); border-color: #d8576d; color: #fff3f6; }
-.invite .btn:hover { border-color: var(--gold); }
+/* The red envelope (红包): deep red with a faint embossed pattern in a darker
+   red, a flap with a gold edge, a gold clasp with 福, a gold double rule
+   inside the edge, gold clouds (祥云) in the lower corners. */
+.envelope {
+  position: relative; z-index: 1; overflow: hidden; border-radius: 12px; color: #fbe3e7;
+  background-color: #b5122d;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='none' stroke='%23a40f28' stroke-width='2'%3E%3Ccircle cx='22' cy='22' r='13'/%3E%3Ccircle cx='0' cy='0' r='13'/%3E%3Ccircle cx='44' cy='0' r='13'/%3E%3Ccircle cx='0' cy='44' r='13'/%3E%3Ccircle cx='44' cy='44' r='13'/%3E%3C/g%3E%3C/svg%3E");
+  padding: 118px 30px 44px;
+  box-shadow: 0 14px 34px rgba(10, 3, 12, 0.45);
+}
+.envelope::after { content: ""; position: absolute; inset: 9px; border: 1.5px solid #e9c67c; border-radius: 7px; pointer-events: none;
+  box-shadow: inset 0 0 0 3px #b5122d, inset 0 0 0 4px #c99a4a; }
+.env-flap { position: absolute; left: 0; top: 0; width: 100%; height: 96px; display: block; }
+.env-clasp { position: absolute; left: 50%; top: 46px; transform: translateX(-50%); width: 58px; height: 58px; border-radius: 50%; z-index: 2;
+  display: grid; place-items: center; background: #e9c67c; box-shadow: 0 0 0 3px #b5122d, 0 0 0 5px #e9c67c, 0 4px 10px rgba(0, 0, 0, 0.35); }
+.env-clasp span { font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 30px; line-height: 1; font-weight: 700; color: #b5122d; }
+.env-cloud { position: absolute; bottom: 16px; width: 54px; height: 30px; z-index: 1; }
+.env-cloud-l { left: 18px; }
+.env-cloud-r { right: 18px; transform: scaleX(-1); }
+.env-body { position: relative; z-index: 2; }
+.env-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.invite h2 { color: #f6dc9e; }
+.invite-note { color: #f6cdd6; font-size: 0.88rem; margin: 0 0 14px; max-width: 42ch; }
+/* both clocks on a small gold stamp */
+.postmark { margin: 2px 0 0; flex: none; padding: 5px 9px; text-align: center; white-space: pre-line; transform: rotate(-4deg);
+  font-family: var(--serif); font-size: 0.74rem; line-height: 1.35; color: #f6dc9e; border: 1.5px solid #e9c67c; border-radius: 6px; }
+.invite .btn { background: #9a0f27; border-color: #d39a52; color: #fff1e6; }
+.invite .btn:hover { border-color: #f6dc9e; background: #8a0c22; }
 .invite .btn.quiet { background: transparent; border-color: transparent; color: #f6cdd6; }
 .link-box { display: flex; gap: 8px; min-width: 0; }
-.link-box input { flex: 1; min-width: 0; border: 1px solid #d8576d; border-radius: 9px; padding: 8px 10px; font: 0.88rem var(--sans); color: #fff3f6; background: var(--seal-deep); }
+.link-box input { flex: 1; min-width: 0; border: 1px solid #d39a52; border-radius: 8px; padding: 8px 10px; font: 0.88rem var(--sans); color: #fff1e6; background: #8a0c22; }
 .invite-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.invite .form-msg { color: var(--gold); }
+.invite .form-msg { color: #f6dc9e; }
 
 /* ---- columns ---------------------------------------------------------------- */
 .columns { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px; }
@@ -227,8 +249,8 @@ html:has(body.home-page) { background: #1f1226; overflow-x: hidden; }
 @media (max-width: 860px) {
   .home { padding: 14px 16px 56px; }
   .welcome { grid-template-columns: 1fr; gap: 12px; min-height: 0; }
-  .welcome .blossom { order: -1; width: min(340px, 86vw); justify-self: center; margin-bottom: -24px; }
-  .welcome .blossom-tree { max-height: 42vh; }
+  .welcome .blossom { order: -1; width: min(300px, 78vw); justify-self: center; margin-bottom: -6px; }
+  .welcome .blossom-tree { max-height: 40vh; margin: 0 auto; }
   .welcome-lede { font-size: 2.1rem; }
   .signin-card { max-width: none; padding: 18px; }
   .room { grid-template-columns: 1fr; gap: 18px; }
@@ -240,7 +262,11 @@ html:has(body.home-page) { background: #1f1226; overflow-x: hidden; }
   .pick-actions { margin-left: 0; }
   .join { grid-template-columns: 1fr; }
   .account-email { display: none; }
-  .envelope { padding: 76px 18px 18px; }
-  .postmark { top: 12px; right: 12px; min-width: 108px; font-size: 0.72rem; }
+  .envelope { padding: 104px 20px 50px; }
+  .env-flap { height: 84px; }
+  .env-clasp { top: 38px; width: 50px; height: 50px; }
+  .env-clasp span { font-size: 26px; }
+  .env-head { flex-wrap: wrap; }
+  .postmark { font-size: 0.7rem; }
 }
-@media (prefers-reduced-motion: reduce) { .petal, .petal-shape { animation: none; } .up-bar span, .meter span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .petal, .petal-shape, .blossom-tree { animation: none; } .up-bar span, .meter span { transition: none; } }

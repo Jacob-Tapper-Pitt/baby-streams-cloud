@@ -59,6 +59,20 @@
 
   // ---- API ------------------------------------------------------------------
   class SignedOut extends Error {}
+  class StartingUp extends Error {}
+  // "Your space is starting up": one quiet line, and everything loads again in 5 s.
+  function startingUp() {
+    let bar = $('startingUp');
+    if (!bar) {
+      bar = document.createElement('p');
+      bar.id = 'startingUp'; bar.className = 'starting-up'; bar.setAttribute('role', 'status');
+      bar.textContent = 'Your space is starting up after an update. This takes about a minute; it will load by itself.';
+      const host = document.querySelector('.masthead'); if (host) host.after(bar);
+    }
+    clearTimeout(startingUp.timer);
+    startingUp.timer = setTimeout(() => { refreshAll(); }, 5000);
+  }
+  startingUp.clear = () => { const bar = $('startingUp'); if (bar) bar.remove(); };
   async function api(method, path, body) {
     const r = await Auth.fetch(path, {
       method,
@@ -68,6 +82,10 @@
     });
     const data = await r.json().catch(() => ({}));
     if (r.status === 401 && !path.startsWith('/api/auth/')) { signedOut(); throw new SignedOut(); }
+    // 502/503/504: the server is restarting (it's one task; a deploy replaces
+    // it, about a minute). Say so, and look again shortly.
+    if (r.status >= 502 && r.status <= 504 && method === 'GET') { startingUp(); throw new StartingUp(); }
+    if (r.ok) startingUp.clear();
     return { status: r.status, ok: r.ok && data.ok !== false, data };
   }
 
@@ -168,7 +186,7 @@
   // ---- Our room -------------------------------------------------------------------
   async function loadHome() {
     let r;
-    try { r = await api('GET', '/api/home'); } catch (e) { if (!(e instanceof SignedOut)) el.ourNow.textContent = 'Couldn’t reach the server.'; return; }
+    try { r = await api('GET', '/api/home'); } catch (e) { if (!(e instanceof SignedOut) && !(e instanceof StartingUp)) el.ourNow.textContent = 'Couldn’t reach the server.'; return; }
     if (!r.ok) return;
     home = r.data;
     const our = home.ourRoom;

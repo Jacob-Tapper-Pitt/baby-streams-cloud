@@ -69,20 +69,29 @@
         <a class="btn primary" id="openOur" href="#"><svg class="i"><use href="#i-play"/></svg>Open our room</a>
       </div>
       <div class="envelope invite">
-        <p class="postmark" id="postmark" aria-live="off"></p>
-        <h2>Your partner’s link</h2>
-        <p class="invite-note">They keep this one. Bookmark it once and it always opens your room.</p>
-        <div class="link-box">
-          <input id="guestLink" type="text" readonly aria-label="Your partner’s link" />
-          <button type="button" class="btn small" id="copyGuest"><svg class="i"><use href="#i-copy"/></svg><span>Copy</span></button>
+        <!-- a red envelope (红包): the flap, its gold clasp, gold clouds in the corners -->
+        <svg class="env-flap" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H600 V38 Q300 112 0 38 Z" fill="#9A0F27"/><path d="M0 38 Q300 112 600 38" fill="none" stroke="#E9C67C" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>
+        <span class="env-clasp" aria-hidden="true"><span lang="zh-Hans">福</span></span>
+        <svg class="env-cloud env-cloud-l" viewBox="0 0 64 36" aria-hidden="true"><path d="M6 30 C 2 24, 8 16, 15 19 C 15 11, 26 8, 30 15 C 33 9, 44 10, 44 18 C 52 15, 60 22, 55 30 Z" fill="none" stroke="#E9C67C" stroke-width="2.2" stroke-linejoin="round"/><path d="M17 26 C 20 22, 26 23, 27 27 M33 26 C 36 21, 43 22, 44 27" fill="none" stroke="#E9C67C" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="env-cloud env-cloud-r" viewBox="0 0 64 36" aria-hidden="true"><path d="M6 30 C 2 24, 8 16, 15 19 C 15 11, 26 8, 30 15 C 33 9, 44 10, 44 18 C 52 15, 60 22, 55 30 Z" fill="none" stroke="#E9C67C" stroke-width="2.2" stroke-linejoin="round"/><path d="M17 26 C 20 22, 26 23, 27 27 M33 26 C 36 21, 43 22, 44 27" fill="none" stroke="#E9C67C" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <div class="env-body">
+          <div class="env-head">
+            <h2>Your partner’s link</h2>
+            <p class="postmark" id="postmark" aria-live="off"></p>
+          </div>
+          <p class="invite-note">They keep this one. Bookmark it once and it always opens your room.</p>
+          <div class="link-box">
+            <input id="guestLink" type="text" readonly aria-label="Your partner’s link" />
+            <button type="button" class="btn small" id="copyGuest"><svg class="i"><use href="#i-copy"/></svg><span>Copy</span></button>
+          </div>
+          <div class="invite-actions">
+            <button type="button" class="btn small" id="copyWeChat"><svg class="i"><use href="#i-copy"/></svg><span>Copy for WeChat</span></button>
+            <button type="button" class="btn small" id="showQr">QR code</button>
+            <button type="button" class="btn small" id="shareGuest" hidden><svg class="i"><use href="#i-share"/></svg><span>Share</span></button>
+            <button type="button" class="btn small quiet" id="resetGuest">Replace the link</button>
+          </div>
+          <p class="form-msg" id="ourMsg" role="status"></p>
         </div>
-        <div class="invite-actions">
-          <button type="button" class="btn small" id="copyWeChat"><svg class="i"><use href="#i-copy"/></svg><span>Copy for WeChat</span></button>
-          <button type="button" class="btn small" id="showQr">QR code</button>
-          <button type="button" class="btn small" id="shareGuest" hidden><svg class="i"><use href="#i-share"/></svg><span>Share</span></button>
-          <button type="button" class="btn small quiet" id="resetGuest">Replace the link</button>
-        </div>
-        <p class="form-msg" id="ourMsg" role="status"></p>
       </div>
     </section>
 
