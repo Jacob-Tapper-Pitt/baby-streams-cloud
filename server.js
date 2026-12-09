@@ -156,7 +156,8 @@ const handle = createApp({
   rooms, library, signer, reports, subtitles, links, history, watchlist, titles, voice, photos,
   identity, tenants, cognito: aws.cognito,
   uploads, cdn: cdn || localCdn, blobs, internalSecret: process.env.INTERNAL_SECRET || '',
-  localPipeline: process.env.LOCAL_PIPELINE === '1', // the local stack: the worker converts uploads (Step Functions + MediaConvert in AWS)
+  localPipeline: process.env.LOCAL_PIPELINE === '1',
+  pollConversions: true, // the pipeline writes DynamoDB; core looks every 15 s // the local stack: the worker converts uploads (Step Functions + MediaConvert in AWS)
   localGateway: process.env.LOCAL_GATEWAY === '1', llmUrl: process.env.LLM_URL || '', originSecret: process.env.ORIGIN_VERIFY_SECRET || '', // the local stack: API Gateway's part for the llm-proxy
   localMedia: process.env.MEDIA_LOCAL === '1', // the local stack: /media/* checked and served here (CloudFront's job in AWS)
   getRealtime: () => realtime,

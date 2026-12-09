@@ -87,3 +87,27 @@ test('cookies: one policy for the owner’s /media/<tenant>/*, 6 hours; CloudFro
   assert.match(h[0], /; Path=\/media\/t1\/; Max-Age=21600; HttpOnly; SameSite=Lax; Secure$/);
   assert.deepEqual(parseCookies(h.map((x) => x.split(';')[0]).join('; ')), c);
 });
+
+test('uploads that play as they are: stored under media/, ready when complete, no conversion; others still converted', async () => {
+  const s3 = fakeS3('bs-media'); const table = new AppTable();
+  const catalog = new TableCatalog({ table });
+  const up = new Uploads({ s3, catalog, table, log: quiet });
+  const r = await up.start('t1', { fileName: 'Holiday.mp4', size: 10, contentType: 'video/mp4', direct: true, durationSeconds: 95.4, height: 720 });
+  assert.ok(r.ok); assert.equal(r.direct, true);
+  assert.equal(catalog.get(r.id).sourceKey, `media/t1/${r.id}/source.mp4`, 'where CloudFront serves it (the pipeline only watches uploads/)');
+  const uploadId = table.get(`TITLE#${r.id}`, 'UPLOAD').uploadId;
+  s3.multipart._uploadPart(uploadId, 1, Buffer.from('mp4'));
+  const done = await up.complete('t1', r.id);
+  assert.equal(done.state, 'ready');
+  const it = catalog.get(r.id);
+  assert.equal(it.file, `/media/t1/${r.id}/source.mp4`); assert.equal(it.runtimeSeconds, 95); assert.equal(it.sourceHeight, 720);
+  const lib = new Library({ catalog, log: quiet });
+  assert.equal(lib.describe(r.id).file, `/media/t1/${r.id}/source.mp4`);
+  assert.equal(lib.describe(r.id).pending, undefined, 'playable now');
+  // An MKV is converted whatever the browser says.
+  const m = await up.start('t1', { fileName: 'Film.mkv', size: 10, direct: true });
+  assert.equal(m.direct, false); assert.match(catalog.get(m.id).sourceKey, /^uploads\//);
+  s3.multipart._uploadPart(table.get(`TITLE#${m.id}`, 'UPLOAD').uploadId, 1, Buffer.from('x'));
+  assert.equal((await up.complete('t1', m.id)).state, 'processing');
+  assert.equal(catalog.get(m.id).progress, 0);
+});

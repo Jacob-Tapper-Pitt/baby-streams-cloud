@@ -162,16 +162,11 @@ module "ecs" {
 module "pipeline" {
   source             = "../../modules/pipeline"
   name               = var.name
-  vpc_id             = module.network.vpc_id
-  vpc_cidr           = module.network.vpc_cidr
-  subnet_ids         = module.network.private_subnet_ids
   media_bucket_name  = module.data.media_bucket.bucket
   app_table_name     = module.data.app_table.name
   app_table_arn      = module.data.app_table.arn
   convert_queue_url  = module.data.queue_high.url
   convert_queue_arn  = module.data.queue_high.arn
-  core_internal_url  = "http://${module.alb.dns_name}"
-  internal_secret    = random_password.internal.result
   pipeline_dir       = "${local.repo_root}/lambda/pipeline"
   state_machine_file = "${local.repo_root}/pipeline/state-machine.asl.json"
 }

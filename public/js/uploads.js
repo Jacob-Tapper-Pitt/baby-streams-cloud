@@ -118,6 +118,29 @@
     return null;
   }
 
+  // Does this browser play the file as it is? Then it needn't be converted:
+  // it is stored where it plays and is ready the moment it's uploaded. An MP4
+  // must also be H.264 with AAC or MP3 sound (what every phone plays), not
+  // HEVC or AC-3 (a Mac may play those; the other person's phone may not).
+  async function playsAsIs(file) {
+    if (!/\.(mp4|m4v|mov|webm)$/i.test(file.name)) return null;
+    if (!/\.webm$/i.test(file.name)) {
+      const head = new Uint8Array(await file.slice(0, 4 * 1024 * 1024).arrayBuffer());
+      const tail = new Uint8Array(await file.slice(Math.max(0, file.size - 4 * 1024 * 1024)).arrayBuffer());
+      const has = (tag) => { const t = [...tag].map((c) => c.charCodeAt(0)); const scan = (b) => { for (let i = 0; i + 3 < b.length; i++) if (b[i] === t[0] && b[i + 1] === t[1] && b[i + 2] === t[2] && b[i + 3] === t[3]) return true; return false; }; return scan(head) || scan(tail); };
+      if (!has('avc1') || has('hvc1') || has('hev1') || has('ac-3') || has('ec-3')) return null;
+    }
+    return new Promise((resolve) => {
+      const v = document.createElement('video'); v.preload = 'auto'; v.muted = true;
+      const url = URL.createObjectURL(file); let done = false;
+      const finish = (r) => { if (done) return; done = true; v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); resolve(r); };
+      v.onloadeddata = () => finish(v.videoWidth > 0 ? { durationSeconds: Number.isFinite(v.duration) ? v.duration : null, height: v.videoHeight } : null);
+      v.onerror = () => finish(null);
+      setTimeout(() => finish(null), 10000);
+      v.src = url;
+    });
+  }
+
   async function send(item) {
     const { file, li } = item;
     // The same file unfinished from before: carry on with what S3 has.
@@ -134,7 +157,10 @@
     }
     if (!id) {
       const folder = (file.webkitRelativePath || '').split('/').slice(0, -1).join('/');
-      const r = await api('POST', '/api/uploads', { fileName: file.name, size: file.size, contentType: file.type || '', folder });
+      setStatus(li, 'Checking the file…');
+      const plays = await playsAsIs(file).catch(() => null);
+      item.direct = !!plays;
+      const r = await api('POST', '/api/uploads', { fileName: file.name, size: file.size, contentType: file.type || '', folder, direct: !!plays, durationSeconds: plays && plays.durationSeconds, height: plays && plays.height });
       if (!r.ok) { setStatus(li, ERRORS[r.data.error] || 'Couldn’t start this upload.', 'error'); return; }
       ({ id, partSize, partCount } = r.data);
     }
@@ -185,7 +211,10 @@
     }
     li.classList.add('done');
     setBar(li, 1);
-    setStatus(li, `Uploaded${item.subs.length ? ` with ${subsOk} of ${item.subs.length} subtitle file${item.subs.length === 1 ? '' : 's'}` : ''}. Converting it for smooth playback: it appears in the library when it’s ready (a few minutes for a film).`, 'ok');
+    const withSubs = item.subs.length ? ` with ${subsOk} of ${item.subs.length} subtitle file${item.subs.length === 1 ? '' : 's'}` : '';
+    setStatus(li, fin.data.state === 'ready'
+      ? `Uploaded${withSubs}. Ready to watch in your library.`
+      : `Uploaded${withSubs}. This file needs converting so every phone can play it; the library shows how far along it is.`, 'ok');
     li.querySelector('.up-cancel').remove();
   }
 

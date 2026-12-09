@@ -34,6 +34,8 @@ async function once(url, waitSeconds) {
   let lastExtend = Date.now();
   const ctx = {
     aws, llm, report, log: console, sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+    // A conversion's percentage, for the library (best effort).
+    progress: (titleId, percent) => fetch(`${CORE}/internal/titles/${encodeURIComponent(titleId)}/progress`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-BS-Internal': SECRET }, body: JSON.stringify({ percent }), signal: AbortSignal.timeout(5000) }).catch(() => {}),
     extend: () => { if (Date.now() - lastExtend > 60000) { lastExtend = Date.now(); aws.sqs.extend(url, m.receipt, VISIBILITY).catch(() => {}); } },
   };
   const started = Date.now();

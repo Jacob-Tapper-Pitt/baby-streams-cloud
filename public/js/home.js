@@ -84,7 +84,8 @@
     if (r.status === 401 && !path.startsWith('/api/auth/')) { signedOut(); throw new SignedOut(); }
     // 502/503/504: the server is restarting (it's one task; a deploy replaces
     // it, about a minute). Say so, and look again shortly.
-    if (r.status >= 502 && r.status <= 504 && method === 'GET') { startingUp(); throw new StartingUp(); }
+    // (Not the AI service's routes, /api/v1/: they answer 503 whenever it's switched off.)
+    if (r.status >= 502 && r.status <= 504 && method === 'GET' && !path.startsWith('/api/v1/')) { startingUp(); throw new StartingUp(); }
     if (r.ok) startingUp.clear();
     return { status: r.status, ok: r.ok && data.ok !== false, data };
   }
@@ -392,7 +393,8 @@
       if (notReady) {
         const st = document.createElement('span');
         st.className = `item-state ${it.state === 'failed' ? 'failed' : 'busy'}`;
-        st.textContent = it.state === 'failed' ? 'Couldn’t convert this video' : it.state === 'uploading' ? 'Upload not finished: choose the file again in Add videos' : 'Converting for smooth playback…';
+        st.textContent = it.state === 'failed' ? 'Couldn’t convert this video' : it.state === 'uploading' ? 'Upload not finished: choose the file again in Add videos'
+          : Number.isFinite(it.progress) && it.progress > 0 ? `Converting for smooth playback: ${it.progress}%` : 'Converting for smooth playback (starting)…';
         b.querySelector('.item-text').appendChild(st);
         b.setAttribute('aria-disabled', 'true');
       }
@@ -458,7 +460,7 @@
         shows.get(v.series.id).episodes.push({ videoId: v.id, episodeNumber: v.series.episodeNumber, title: v.series.label || v.title });
         continue;
       }
-      out.push({ kind: 'library', id: v.id, title: v.title, poster: v.poster, tags, state: v.state || 'ready' });
+      out.push({ kind: 'library', id: v.id, title: v.title, poster: v.poster, tags, state: v.state || 'ready', progress: v.progress });
     }
     for (const s of shows.values()) {
       s.episodes.sort((a, b) => a.episodeNumber - b.episodeNumber);
@@ -488,7 +490,7 @@
     items = buildItems(r.data);
     // Something still converting: look again in a little while.
     clearTimeout(loadLibrary.again);
-    if (items.some((it) => it.state === 'processing')) loadLibrary.again = setTimeout(loadLibrary, 15000);
+    if (items.some((it) => it.state === 'processing')) loadLibrary.again = setTimeout(loadLibrary, 10000);
     el.searchWrap.hidden = items.length < 8;
     selected = items.find((it) => it.id === prevId) || null;
     if (!selected) el.pickBar.hidden = true;
@@ -644,6 +646,7 @@
   async function loadUsage() {
     let r;
     try { r = await api('GET', '/api/v1/usage'); } catch { return; }
+    if (r.status === 503 || r.status === 502 || r.status === 504) { const p = $('usagePanel'); if (p) p.hidden = true; return; } // the AI service is switched off
     const panel = $('usagePanel');
     if (!panel || !r.ok || !r.data.quota) { if (panel) panel.hidden = true; return; }
     const u = r.data; panel.hidden = false;

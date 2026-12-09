@@ -1,21 +1,15 @@
 # The upload pipeline (RFC 0001, as built): S3's "Object Created" for an
 # upload's original → EventBridge → Step Functions: Parse (Lambda) →
 # Convert (the worker, through SQS with a task token) → Register (Lambda:
-# bs-app, then core's /internal route) → done; anything failing → Failed.
+# writes the title to bs-app; core notices within 15 s) → done; anything
+# failing → Failed. The Lambdas are not in the VPC: no network interfaces
+# (which AWS takes up to 40 minutes to release on a teardown).
 variable "name" { type = string }
-variable "vpc_id" { type = string }
-variable "vpc_cidr" { type = string }
-variable "subnet_ids" { type = list(string) }
 variable "media_bucket_name" { type = string }
 variable "app_table_name" { type = string }
 variable "app_table_arn" { type = string }
 variable "convert_queue_url" { type = string }
 variable "convert_queue_arn" { type = string }
-variable "core_internal_url" { type = string }
-variable "internal_secret" {
-  type      = string
-  sensitive = true
-}
 variable "pipeline_dir" { type = string }
 variable "state_machine_file" { type = string }
 
@@ -29,26 +23,13 @@ resource "aws_iam_role" "fn" {
   name_prefix = "${var.name}-pipeline-"
   assume_role_policy = jsonencode({ Version = "2012-10-17", Statement = [{ Effect = "Allow", Action = "sts:AssumeRole", Principal = { Service = "lambda.amazonaws.com" } }] })
 }
-resource "aws_iam_role_policy_attachment" "fn_vpc" {
+resource "aws_iam_role_policy_attachment" "fn_logs" {
   role       = aws_iam_role.fn.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 resource "aws_iam_role_policy" "fn" {
   role   = aws_iam_role.fn.id
   policy = jsonencode({ Version = "2012-10-17", Statement = [{ Effect = "Allow", Action = ["dynamodb:UpdateItem"], Resource = var.app_table_arn }] })
-}
-
-resource "aws_security_group" "fn" {
-  name_prefix = "${var.name}-pipeline-"
-  vpc_id      = var.vpc_id
-  egress {
-    description = "the core /internal route on the ALB; DynamoDB through its gateway endpoint"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-  lifecycle { create_before_destroy = true }
 }
 
 resource "aws_lambda_function" "step" {
@@ -61,12 +42,8 @@ resource "aws_lambda_function" "step" {
   source_code_hash = data.archive_file.pipeline.output_base64sha256
   timeout          = 30
   memory_size      = 256
-  vpc_config {
-    subnet_ids         = var.subnet_ids
-    security_group_ids = [aws_security_group.fn.id]
-  }
   environment {
-    variables = { TABLE_APP = var.app_table_name, CORE_INTERNAL_URL = var.core_internal_url, INTERNAL_SECRET = var.internal_secret }
+    variables = { TABLE_APP = var.app_table_name }
   }
 }
 

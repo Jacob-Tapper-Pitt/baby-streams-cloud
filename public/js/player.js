@@ -375,8 +375,10 @@
     // The master playlist carries the stream's codecs and size, which some
     // phone browsers need before they'll play a live stream (D-72).
     if (currentVideo.screen) return `/live/${encodeURIComponent(currentVideo.screen.id)}/master.m3u8${tq}`;
-    // An upload (RFC 0001): its HLS package from CloudFront; the signed cookies open it.
+    // An upload (RFC 0001): its HLS package, or the file itself when it plays as
+    // it is, from CloudFront; the signed cookies open both.
     if (currentVideo.hls) return currentVideo.hls;
+    if (currentVideo.file) return currentVideo.file;
     if (link && link.kind === 'hls') return `/link/${encodeURIComponent(currentVideo.id)}/index.m3u8${tq}`;
     if (link) return startLocal > 0.5 ? `/link/${encodeURIComponent(currentVideo.id)}/media${tq}#t=${startLocal.toFixed(2)}` : `/link/${encodeURIComponent(currentVideo.id)}/media${tq}`;
     return currentVideo.hls || '';
@@ -431,6 +433,11 @@
       // The cookies first (they last 6 hours; renewed well before).
       if (mediaAccessFresh()) loadHls(url, startLocal);
       else ensureMediaAccess().finally(() => { if (currentVideo && currentVideo.hls === url) loadHls(url, startLocal); });
+    } else if (currentVideo.file) {
+      // Plays as it is (an MP4 or WebM upload): the browser's own player, after the cookies.
+      engineName = 'mp4';
+      const go = () => { if (currentVideo && currentVideo.file === url) { vid.src = url; vid.load(); } };
+      if (mediaAccessFresh()) go(); else ensureMediaAccess().finally(go);
     } else if (currentVideo.screen || (currentVideo.link && currentVideo.link.kind === 'hls')) {
       loadHls(url, startLocal);
     } else {

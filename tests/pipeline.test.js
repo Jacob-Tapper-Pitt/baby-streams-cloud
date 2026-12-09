@@ -85,7 +85,9 @@ test('convert: every audio language becomes a rendition the player can switch to
     '-map', '0:v', '-map', '1:a', '-map', '2:a', '-map', '3:s', '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', '-c:s', 'srt',
     '-metadata:s:a:0', 'language=ita', '-metadata:s:a:1', 'language=eng', '-metadata:s:s:0', 'language=chi', mkv]).status, 0);
   const s3 = fakeS3('bs-media'); await s3.put('uploads/t1/up-abcdefghijkl/source.mkv', fs.readFileSync(mkv));
-  const f = await convertUpload({ s3, upload: { tenantId: 't1', id: 'up-abcdefghijkl', key: 'uploads/t1/up-abcdefghijkl/source.mkv' }, log: { warn() {} } });
+  const seen = [];
+  const f = await convertUpload({ s3, upload: { tenantId: 't1', id: 'up-abcdefghijkl', key: 'uploads/t1/up-abcdefghijkl/source.mkv' }, log: { warn() {} }, onProgress: (p) => seen.push(p) });
+  assert.ok(seen.length >= 1 && seen.every((p) => p >= 0 && p <= 99), `progress reported: ${seen}`);
   assert.equal(f.state, 'ready'); assert.equal(f.hls, '/media/t1/up-abcdefghijkl/master.m3u8'); assert.equal(f.sourceHeight, 720);
   assert.deepEqual(f.audio.map((a) => a.lang), ['it', 'en']);
   const master = await s3.getText('media/t1/up-abcdefghijkl/master.m3u8');

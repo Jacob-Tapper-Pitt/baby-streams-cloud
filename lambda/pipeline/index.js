@@ -1,9 +1,10 @@
 // lambda/pipeline/index.js — the upload pipeline's small steps (RFC 0001;
 // pipeline/state-machine.asl.json): parse the S3 event; register the
-// worker's result (or the failure) in bs-app and tell core. One package, one
+// worker's result (or the failure) in bs-app (core notices within 15 s; it
+// is told directly too when CORE_INTERNAL_URL is set). One package, one
 // handler per step (handler names in Terraform).
 //
-// Environment: TABLE_APP, CORE_INTERNAL_URL,
+// Environment: TABLE_APP, and optionally CORE_INTERNAL_URL,
 // INTERNAL_SECRET_ARN (Secrets Manager) or INTERNAL_SECRET.
 const { failed, parseEvent } = require('./register');
 

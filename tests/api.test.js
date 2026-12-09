@@ -74,7 +74,7 @@ async function startApp({ extra } = {}) {
     return { status: r.status, headers: r.headers, json, text };
   };
   const signIn = async (email = 'host@example.com', password = 'a-long-password') => ({ Authorization: `Bearer ${(await call('POST', '/api/auth/login', { body: { email, password } })).json.idToken}` });
-  return { signIn, ...deps, nsp, server, base, call, close: () => new Promise((r) => server.close(r)) };
+  return { signIn, handle, ...deps, nsp, server, base, call, close: () => new Promise((r) => server.close(r)) };
 }
 
 test('owners: sign up, confirm, log in through core to Cognito; the token does what the password did; wrong ones refused', async (t) => {
@@ -463,6 +463,10 @@ test('uploads and media access through the API: the owner’s only; cookies scop
   assert.equal((await app.call('POST', `/api/rooms/${roomA.id}/media-access`, { headers: { ...g, 'X-Token': 'wrong' } })).status, 401);
   // The pipeline registered the title: core reads it again (with the secret only).
   assert.equal((await app.call('POST', `/internal/titles/${up.json.id}/changed`)).status, 403);
+  // The conversion's progress shows in the library (the worker reports it; the secret again).
+  assert.equal((await app.call('POST', `/internal/titles/${up.json.id}/progress`, { body: { percent: 40 } })).status, 403);
+  assert.equal((await app.call('POST', `/internal/titles/${up.json.id}/progress`, { headers: { 'X-BS-Internal': 'internal-secret-value' }, body: { percent: 42.4 } })).status, 200);
+  assert.equal((await app.call('GET', '/api/videos', { headers: A })).json.library[0].progress, 42);
   // …whose answer makes it ready (as the pipeline's register step does in AWS).
   const fin = await app.call('POST', `/internal/jobs/${conv.jobId}`, { headers: { 'X-BS-Internal': 'internal-secret-value' }, body: { state: 'done', fields: { state: 'ready', hls: `/media/t1/${up.json.id}/master.m3u8`, poster: `/media/t1/${up.json.id}/poster.0000000.jpg`, runtimeSeconds: 3 } } });
   assert.equal(fin.json.state, 'done');
@@ -470,6 +474,13 @@ test('uploads and media access through the API: the owner’s only; cookies scop
   assert.equal(ch.status, 200); assert.equal(ch.json.state, 'ready');
   assert.deepEqual((await app.call('GET', '/api/videos', { headers: A })).json.library.map((x) => [x.id, x.state]), [[up.json.id, 'ready']]);
   assert.deepEqual((await app.call('GET', '/api/videos', { headers: B })).json.library, []);
+  // Without being told: the register step wrote "ready" to the table; core's check sees it.
+  const up2 = await app.call('POST', '/api/uploads', { headers: A, body: { fileName: 'Second.mkv', size: 100 } });
+  s3.multipart._uploadPart(table.get(`TITLE#${up2.json.id}`, 'UPLOAD').uploadId, 1, Buffer.alloc(100));
+  await app.call('POST', `/api/uploads/${up2.json.id}/complete`, { headers: A, body: {} });
+  table.put({ ...table.get(`TITLE#${up2.json.id}`, 'META'), state: 'ready', hls: `/media/t1/${up2.json.id}/master.m3u8` });
+  await app.handle.checkConverting();
+  assert.equal((await app.call('GET', '/api/videos', { headers: A })).json.library.find((x) => x.id === up2.json.id).state, 'ready');
   // The local stack's /media: the same cookies open the owner's files, and nothing else.
   const blobs = new (require('../lib/store/blobs').BlobStore)();
   blobs.put(`media/t1/${up.json.id}/master.m3u8`, '#EXTM3U\n');
@@ -479,6 +490,10 @@ test('uploads and media access through the API: the owner’s only; cookies scop
   const cookie = { Cookie: Object.entries(cookies).map(([k, v]) => `${k}=${v}`).join('; ') };
   const ok = await app2.call('GET', `/media/t1/${up.json.id}/master.m3u8`, { headers: { ...cookie, Host: 'guest.example' } });
   assert.equal(ok.status, 200); assert.equal(ok.text, '#EXTM3U\n');
+  // Ranges (a video that plays as it is seeks by them).
+  blobs.put(`media/t1/${up.json.id}/source.mp4`, Buffer.alloc(1000, 7));
+  const part = await app2.call('GET', `/media/t1/${up.json.id}/source.mp4`, { headers: { ...cookie, Host: 'guest.example', Range: 'bytes=100-199' } });
+  assert.equal(part.status, 206); assert.equal(part.headers.get('content-range'), 'bytes 100-199/1000');
   assert.equal((await app2.call('GET', '/media/t2/up-other/master.m3u8', { headers: { ...cookie, Host: 'guest.example' } })).status, 403, 'another owner’s');
   assert.equal((await app2.call('GET', `/media/t1/${up.json.id}/master.m3u8`)).status, 403, 'no cookies');
 });

@@ -30,6 +30,14 @@ jobs:
         with:
           terraform_version: 1.10.5
           terraform_wrapper: false
+      - name: stop any conversion still running (the pipeline can't be deleted while one runs)
+        run: |
+          SM=$(aws stepfunctions list-state-machines --query "stateMachines[?name=='bs-uploads'].stateMachineArn" --output text)
+          if [ -n "$SM" ] && [ "$SM" != "None" ]; then
+            for arn in $(aws stepfunctions list-executions --state-machine-arn "$SM" --status-filter RUNNING --query 'executions[].executionArn' --output text); do
+              aws stepfunctions stop-execution --execution-arn "$arn" > /dev/null && echo "stopped $arn"
+            done
+          fi
       - working-directory: infra/envs/dev
         run: |
           terraform init -input=false -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"

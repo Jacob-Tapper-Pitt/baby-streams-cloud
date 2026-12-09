@@ -47,7 +47,8 @@ Every room, upload, link, subtitle track and job records its owner. A room plays
 ## 7. Media
 
 - **Uploads** go from the owner's browser straight to S3 in 16 MB parts (up to 160 GB), resumable; the server never carries the bytes. S3's own list of parts completes it.
-- **Conversion** (AWS): S3's event → EventBridge → Step Functions: probe (the worker, ffprobe; text subtitle tracks extracted) → MediaConvert (CMAF HLS: 1080p when the source has it, and 540p H.264; one AAC rendition per audio language; a poster) → registered → the room is told. Locally the worker converts with ffmpeg instead (one rendition).
+- **Videos that play as they are** (an MP4 with H.264 and AAC, or WebM, checked by the browser before uploading) aren't converted: they're stored where they play and are ready the moment the upload finishes.
+- **Conversion**, for everything else (AWS): S3's event → EventBridge → Step Functions: probe (the worker, ffprobe; text subtitle tracks extracted) → MediaConvert (CMAF HLS: 1080p when the source has it, and 540p H.264; one AAC rendition per audio language; a poster) → registered → the room is told. Locally the worker converts with ffmpeg instead (one rendition).
 - **Playback**: CloudFront serves `/media/<owner>/…` from S3, opened by signed cookies (6 hours) that the player asks for on joining. Pasted links and screen shares go through the core service with its own signed tokens.
 - Voice messages and photos are kept (no automatic deleting), readable only by the room's two people.
 
