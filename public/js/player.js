@@ -3159,6 +3159,7 @@
     if (mode === 'explore') { selectTab('chat'); if (exploreUI) setTimeout(() => exploreUI.enter(), 0); } // Explore's map (D-197); the chat beside it
     if (mode === 'learn') { selectTab('chat'); if (learnUI) learnUI.load(); } // Learn (D-201)
     $('tabMode').hidden = film;
+    if (mode === 'play') selectTab('chat'); // Play's own tab appears only with a game on (play.js)
     if (!film) {
       $('modeStageTitle').textContent = t(`ms_${mode}_title`);
       $('modeStageText').textContent = t(`ms_${mode}_text`);

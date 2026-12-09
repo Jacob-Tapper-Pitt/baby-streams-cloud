@@ -65,6 +65,17 @@
     '<svg viewBox="0 0 40 40"><path d="M20 5l4.4 9.5 10.3 1.2-7.6 7 2 10.2L20 28l-9.1 4.9 2-10.2-7.6-7 10.3-1.2z" fill="#F3CF91"/></svg>',
   ];
 
+  const HOW = {
+    lantern: { en: ['Each of you steers your own lantern spirit, on your own screen.', 'Gold plates open gold gates; jade plates raise jade bridges.', 'Hold a plate for your partner, then swap. Reach the lantern gate together.'], zh: ['你们各自在自己的屏幕上操控自己的灯笼精灵。', '金色踏板打开金色大门，玉色踏板升起玉色桥。', '为对方按住踏板，再交换。一起走到灯笼门。'] },
+    tea: { en: ['The host makes the teas; the guest makes the snacks.', 'Tap an item: it goes on the oldest ticket that needs it.', 'Serve every ticket before its time runs out. Quick service builds a combo.'], zh: ['房主泡茶，对方做点心。', '点一下：它会放到最早需要它的那张单子上。', '在时间用完前上齐每一单，越快连击越高。'] },
+    four: { en: ['Take turns dropping a disc into a column.', 'Four in a line, across, down or diagonally, wins the round.'], zh: ['轮流把棋子投进一列。', '横、竖、斜连成四个就赢这一局。'] },
+    gomoku: { en: ['Take turns placing a stone on a crossing.', 'Five in a line wins. Block your partner’s four before it’s five.'], zh: ['轮流在交叉点落子。', '先连成五子就赢。对方连成四子时要堵住。'] },
+    boxes: { en: ['Take turns drawing one line between two dots.', 'Close a box to claim it, and draw again. Most boxes wins.'], zh: ['轮流在两点之间画一条线。', '围成一个格子就归你，并且再画一次。格子多的人赢。'] },
+    pairs: { en: ['Take turns turning two cards.', 'A pair scores and you go again; a miss passes the turn.'], zh: ['轮流翻两张牌。', '配对得分并继续，没配上就换人。'] },
+  };
+  const CONTROLS = {
+    lantern: { keys: { en: 'Keys: ← → or A D to move; ↑, W or Space to jump.', zh: '按键：← → 或 A D 移动；↑、W 或空格跳。' }, touch: { en: 'The buttons under the picture: left, right, and jump.', zh: '用画面下方的按钮：左、右、跳。' } },
+  };
   function create(o) {
     const { socket, role } = o;
     const zh = () => window.I18N && /^zh/.test(window.I18N.lang);
@@ -97,8 +108,8 @@
     head.append(el('h2', 'arc-hub-title', T('Play together', '一起玩')), el('p', 'arc-hub-sub', T('Played live, each of you on your own screen. For a move a day across your time zones, the board games are further down.', '实时对玩，各用自己的屏幕。想隔着时差一天下一步，往下看棋类游戏。')));
     const grid = el('div', 'arc-cards');
     for (const g of GAMES) {
-      const card = el('article', `arc-card kind-${g.kind}`);
-      card.append(svg(g.icon, 'arc-card-icon'));
+      const card = el('article', `arc-card kind-${g.kind}`); card.dataset.game = g.id;
+      { const art = el('div', 'nm-art'); art.innerHTML = window.NightMarket ? window.NightMarket.art(g.id) : ''; if (!art.innerHTML) art.append(svg(g.icon, 'arc-card-icon')); card.append(art); }
       const txt = el('div', 'arc-card-text');
       const tag = el('span', 'arc-tag', g.kind === 'coop' ? T('Live co-op', '实时合作') : T('Live versus', '实时对战'));
       txt.append(tag, el('h3', 'arc-card-name', pick(g.name)), el('p', 'arc-card-blurb', pick(g.blurb)));
@@ -122,14 +133,29 @@
     const paintSound = () => { sound.setAttribute('aria-label', Sfx.on ? T('Sound off', '关闭声音') : T('Sound on', '打开声音')); sound.innerHTML = Sfx.on ? '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'; };
     paintSound();
     sound.addEventListener('click', () => { Sfx.on = !Sfx.on; paintSound(); });
-    fHead.append(back, title, score, sound);
+    const full = el('button', 'arc-icon-btn'); full.type = 'button';
+    const paintFull = () => { const on = frame.classList.contains('arc-max'); full.setAttribute('aria-label', on ? T('Leave full screen', '退出全屏') : T('Full screen', '全屏')); full.innerHTML = on ? '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
+    // Real full screen where the browser allows it; a full-window frame where it doesn't (iPhones).
+    function setFull(on) {
+      frame.classList.toggle('arc-max', on); document.documentElement.classList.toggle('arc-max-open', on);
+      try {
+        if (on && frame.requestFullscreen) frame.requestFullscreen({ navigationUI: 'hide' }).then(() => { if (screen.orientation && screen.orientation.lock && session && session.game === 'lantern' && innerWidth < 820) screen.orientation.lock('landscape').catch(() => {}); }).catch(() => {});
+        else if (on && frame.webkitRequestFullscreen) frame.webkitRequestFullscreen();
+        else if (!on && (document.fullscreenElement || document.webkitFullscreenElement)) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } catch { /* the frame alone */ }
+      paintFull(); window.dispatchEvent(new Event('resize'));
+    }
+    full.addEventListener('click', () => setFull(!frame.classList.contains('arc-max')));
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && frame.classList.contains('arc-max')) { frame.classList.remove('arc-max'); document.documentElement.classList.remove('arc-max-open'); paintFull(); } });
+    paintFull();
+    fHead.append(back, title, score, full, sound);
     const body = el('div', 'arc-body');
     const count = el('div', 'arc-count'); count.hidden = true;
     const banner = el('div', 'arc-banner'); banner.hidden = true;
     const fx = el('canvas', 'arc-fx');
     frame.append(fHead, body, count, banner, fx);
     if (stage) stage.append(frame);
-    back.addEventListener('click', () => { if (session) socket.emit('play:rt', { g: session.id, t: 'arcade:quit', d: {} }); close(); });
+    back.addEventListener('click', () => leaveTable());
 
     // confetti on the frame's own canvas
     let parts = []; let raf = 0;
@@ -171,13 +197,110 @@
 
     // ---- a session: one game, both screens -----------------------------------------------
     const send = (t, d) => { if (session) socket.emit('play:rt', { g: session.id, t, d }); };
-    function start(id) {
-      const sid = `${id}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-      const seed = Math.floor(Math.random() * 2 ** 31);
-      open(id, seed, sid, role);
-      socket.emit('play:rt', { g: sid, t: 'arcade:start', d: { game: id, seed } });
+    // ---- the table (one game at a time for the two of you) ---------------------------------
+    // Where each of you is (browsing, in a lobby, playing), an invitation the
+    // other answers, a lobby where both say they're ready, and back to the
+    // games together afterwards.
+    let table = { phase: 'idle', game: null, by: null, ready: { host: false, guest: false }, opts: {} };
+    let mate = { view: 'away', game: null, seen: 0 };
+    const sendT = (t, d = {}) => socket.emit('play:rt', { g: 'table', t, d });
+    const gameOf = (id) => GAMES.find((x) => x.id === id);
+    function whereNow() { if (session) return { view: 'game', game: session.game }; if (table.phase === 'lobby' || table.phase === 'inviting') return { view: 'lobby', game: table.game }; return { view: 'hub' }; }
+    const announce = () => sendT('where', whereNow());
+    function start(id) { invite(id); }
+    function invite(id) {
+      if (table.phase === 'invited' && table.game === id) return accept();
+      table = { phase: 'inviting', game: id, by: role, ready: { host: false, guest: false }, opts: { level: 0 } };
+      sendT('invite', { game: id }); openLobby(); announce(); paintTogether();
     }
-    function open(id, seed, sid, by) {
+    function accept() {
+      if (table.phase !== 'invited') return;
+      table.phase = 'lobby'; sendT('accept', { game: table.game }); openLobby(); announce(); paintTogether();
+    }
+    function decline() { if (table.phase !== 'invited') return; sendT('decline', { game: table.game }); table = { phase: 'idle', ready: {}, opts: {} }; paintTogether(); }
+    function leaveTable(quiet) {
+      if (session) { socket.emit('play:rt', { g: session.id, t: 'arcade:quit', d: {} }); }
+      if (table.phase !== 'idle' && !quiet) sendT('leave', { game: table.game });
+      table = { phase: 'idle', ready: {}, opts: {} }; close(); announce(); paintTogether();
+    }
+    function setReady(on) { table.ready[role] = on; sendT('ready', { ready: on, game: table.game }); paintLobby(); maybeGo(); }
+    function maybeGo() {
+      if (table.phase !== 'lobby' || !table.ready.host || !table.ready.guest || table.by !== role) return;
+      const sid = `${table.game}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`; const seed = Math.floor(Math.random() * 2 ** 31);
+      sendT('go', { game: table.game, sid, seed, opts: table.opts }); go(table.game, seed, sid, table.by, table.opts);
+    }
+    function go(id, seed, sid, by, opts) { table.phase = 'playing'; open(id, seed, sid, by, opts || {}); announce(); paintTogether(); }
+    // the lobby, in the game's frame
+    let lobbyEls = null;
+    function openLobby() {
+      const g = gameOf(table.game); if (!g) return;
+      if (session && session.inst && session.inst.destroy) session.inst.destroy(); session = null;
+      body.innerHTML = ''; score.innerHTML = ''; hideBanner(); count.hidden = true;
+      title.textContent = pick(g.name); frame.hidden = false; frame.dataset.game = g.id; stage && stage.classList.add('arc-open');
+      const box = el('div', 'arc-lobby');
+      const head = el('div', 'arc-lobby-head'); head.append(svg(g.icon, 'arc-lobby-icon'));
+      const ht = el('div', 'arc-lobby-titles'); ht.append(el('span', `arc-tag kind-${g.kind}`, g.kind === 'coop' ? T('Live co-op', '实时合作') : T('Live versus', '实时对战')), el('h3', 'arc-lobby-name', pick(g.name)), el('p', 'arc-lobby-blurb', pick(g.blurb)));
+      head.append(ht);
+      const how = el('ul', 'arc-how'); for (const line of (HOW[g.id] ? (zh() ? HOW[g.id].zh : HOW[g.id].en) : [])) how.append(el('li', '', line));
+      const ctrl = el('p', 'arc-controls', CONTROLS[g.id] ? (matchMedia('(pointer: coarse)').matches ? pick(CONTROLS[g.id].touch) : pick(CONTROLS[g.id].keys)) : '');
+      const seats = el('div', 'arc-seats');
+      const seat = (r) => { const d = el('div', `arc-seat role-${r}`); d.append(el('span', 'arc-seat-dot'), el('span', 'arc-seat-name', r === role ? T('You', '你') : nameOf(r)), el('span', 'arc-seat-state')); return d; };
+      const sMe = seat(role); const sThem = seat(other); seats.append(sMe, sThem);
+      const opts = el('div', 'arc-lobby-opts');
+      if (g.id === 'lantern') {
+        opts.append(el('span', 'arc-opt-label', T('Start at level', '从这一关开始')));
+        const row = el('div', 'lp-levels');
+        LEVELS.forEach((L, n) => { const b = el('button', 'lp-level', String(n + 1)); b.type = 'button'; b.title = pick(L.name); b.addEventListener('click', () => { table.opts.level = n; sendT('opt', { level: n }); paintLobby(); }); row.append(b); });
+        opts.append(row);
+      }
+      const actions = el('div', 'arc-lobby-actions');
+      const readyBtn = el('button', 'arc-btn primary big'); readyBtn.type = 'button'; readyBtn.addEventListener('click', () => setReady(!table.ready[role]));
+      const leave = el('button', 'arc-btn'); leave.type = 'button'; leave.textContent = T('Back to games', '回到游戏列表'); leave.addEventListener('click', () => leaveTable());
+      actions.append(readyBtn, leave);
+      box.append(head, how, ctrl, opts, seats, actions); body.append(box);
+      lobbyEls = { sMe, sThem, readyBtn, opts };
+      paintLobby();
+    }
+    function paintLobby() {
+      if (!lobbyEls || session) return;
+      const { sMe, sThem, readyBtn, opts } = lobbyEls;
+      const here = table.phase === 'lobby';
+      const st = (r, el2) => { const s2 = el2.querySelector('.arc-seat-state'); const ok = !!table.ready[r];
+        s2.textContent = r !== role && !here ? T('Invited…', '已邀请…') : ok ? T('Ready', '准备好了') : T('Not ready', '还没准备'); el2.classList.toggle('ready', ok); el2.classList.toggle('waiting', r !== role && !here); };
+      st(role, sMe); st(other, sThem);
+      readyBtn.textContent = table.ready[role] ? T('Not ready yet', '还没准备好') : T("I'm ready", '我准备好了');
+      readyBtn.disabled = !here && table.by === role ? false : false;
+      for (const [n, b] of [...opts.querySelectorAll('.lp-level')].entries()) b.classList.toggle('on', (table.opts.level || 0) === n);
+    }
+    // the bar above the games: where your partner is, and an invitation to answer
+    const together = el('div', 'arc-together');
+    function paintTogether() {
+      together.innerHTML = '';
+      const g = table.game ? gameOf(table.game) : null;
+      if (table.phase === 'invited' && g) {
+        together.className = 'arc-together invite';
+        together.append(svg(g.icon, 'arc-together-icon'), el('span', 'arc-together-text', T(`${nameOf(other)} wants to play ${pick(g.name)}`, `${nameOf(other)} 想玩「${pick(g.name)}」`)));
+        const j = el('button', 'arc-btn primary', T('Join', '加入')); j.type = 'button'; j.addEventListener('click', accept);
+        const n = el('button', 'arc-btn', T('Not now', '现在不了')); n.type = 'button'; n.addEventListener('click', decline);
+        together.append(j, n); return;
+      }
+      together.className = 'arc-together';
+      const fresh = Date.now() - mate.seen < 45000;
+      const mg = mate.game ? gameOf(mate.game) : null;
+      const text = !fresh || mate.view === 'away' ? T(`${nameOf(other)} isn't in Play right now`, `${nameOf(other)} 现在不在游戏区`)
+        : mate.view === 'game' && mg ? T(`${nameOf(other)} is playing ${pick(mg.name)}`, `${nameOf(other)} 正在玩「${pick(mg.name)}」`)
+        : mate.view === 'lobby' && mg ? T(`${nameOf(other)} is waiting in ${pick(mg.name)}`, `${nameOf(other)} 在「${pick(mg.name)}」等你`)
+        : T(`${nameOf(other)} is looking at the games`, `${nameOf(other)} 正在看游戏`);
+      together.append(el('span', `arc-presence ${fresh && mate.view !== 'away' ? 'on' : ''}`), el('span', 'arc-together-text', text));
+      if (fresh && mate.view === 'lobby' && mg && table.phase === 'idle') { const j = el('button', 'arc-btn primary', T('Join', '加入')); j.type = 'button'; j.addEventListener('click', () => { table = { phase: 'invited', game: mg.id, by: other, ready: { host: false, guest: false }, opts: {} }; accept(); }); together.append(j); }
+      // each card says when the other is there
+      for (const c of grid.querySelectorAll('.arc-card')) c.classList.toggle('mate-here', fresh && (mate.view === 'lobby' || mate.view === 'game') && c.dataset.game === mate.game);
+    }
+    hub.insertBefore(together, grid);
+    paintTogether();
+    setInterval(() => { if (document.body.dataset.mode === 'play' && !document.hidden) announce(); paintTogether(); }, 15000);
+    setTimeout(() => { sendT('hello'); announce(); }, 600);
+    function open(id, seed, sid, by, opts = {}) {
       const g = GAMES.find((x) => x.id === id);
       if (!g) return;
       if (session && session.inst && session.inst.destroy) session.inst.destroy();
@@ -186,9 +309,11 @@
       session = { id: sid, game: id, seed, by };
       frame.hidden = false; frame.dataset.game = id; stage && stage.classList.add('arc-open');
       Sfx.click();
-      session.inst = g.make({ body, score, send, role, other, seed, rand: rng(seed), T, pick, nameOf, Sfx, confetti, showBanner, hideBanner, countdown, startedBy: by, alive: () => !!session && session.id === sid });
+      session.inst = g.make({ body, score, send, role, other, seed, rand: rng(seed), T, pick, nameOf, Sfx, confetti, showBanner, hideBanner, countdown, startedBy: by, opts, alive: () => !!session && session.id === sid });
     }
     function close(note) {
+      if (frame.classList.contains('arc-max')) setFull(false);
+      lobbyEls = null;
       if (session && session.inst && session.inst.destroy) session.inst.destroy();
       session = null; frame.hidden = true; body.innerHTML = ''; hideBanner(); count.hidden = true;
       stage && stage.classList.remove('arc-open');
@@ -196,12 +321,29 @@
     }
     socket.on('play_rt', (m) => {
       if (!m || m.from === role || typeof m.t !== 'string') return;
-      if (m.t === 'arcade:start' && m.d) { open(m.d.game, m.d.seed, m.g, m.from); if (o.osd) o.osd(T(`${nameOf(m.from)} started a game`, `${nameOf(m.from)} 开始了游戏`)); return; }
+      if (m.g === 'table') {
+        const d = m.d || {};
+        if (m.t === 'hello') { announce(); if (table.phase === 'inviting') sendT('invite', { game: table.game }); }
+        else if (m.t === 'where') { mate = { view: d.view || 'hub', game: d.game || null, seen: Date.now() }; paintTogether(); }
+        else if (m.t === 'invite' && gameOf(d.game)) {
+          if (table.phase === 'inviting' && table.game === d.game) { table.phase = 'lobby'; sendT('accept', { game: d.game }); paintLobby(); paintTogether(); return; } // both chose it
+          if (session) return; // playing: it waits on the bar
+          table = { phase: 'invited', game: d.game, by: m.from, ready: { host: false, guest: false }, opts: { level: 0 } }; paintTogether(); Sfx.tick();
+          if (o.osd) o.osd(T(`${nameOf(m.from)} invites you to ${pick(gameOf(d.game).name)}`, `${nameOf(m.from)} 邀请你玩「${pick(gameOf(d.game).name)}」`));
+        }
+        else if (m.t === 'accept' && table.phase === 'inviting' && table.game === d.game) { table.phase = 'lobby'; paintLobby(); paintTogether(); Sfx.tick(); }
+        else if (m.t === 'decline' && table.phase === 'inviting') { table = { phase: 'idle', ready: {}, opts: {} }; close(T(`${nameOf(m.from)} said not now`, `${nameOf(m.from)} 说现在不了`)); paintTogether(); }
+        else if (m.t === 'ready' && table.game === d.game) { table.ready[m.from] = !!d.ready; paintLobby(); maybeGo(); }
+        else if (m.t === 'opt' && table.game) { table.opts.level = Math.max(0, Math.min(LEVELS.length - 1, +d.level || 0)); paintLobby(); }
+        else if (m.t === 'go' && gameOf(d.game) && (table.phase === 'lobby' || table.phase === 'inviting')) go(d.game, +d.seed || 1, String(d.sid || ''), m.from, d.opts || {});
+        else if (m.t === 'leave' && table.phase !== 'idle') { table = { phase: 'idle', ready: {}, opts: {} }; close(T(`${nameOf(m.from)} went back to the games`, `${nameOf(m.from)} 回到了游戏列表`)); paintTogether(); }
+        return;
+      }
       if (!session || m.g !== session.id) return;
-      if (m.t === 'arcade:quit') return close(T(`${nameOf(m.from)} left the game`, `${nameOf(m.from)} 离开了游戏`));
+      if (m.t === 'arcade:quit') { table = { phase: 'idle', ready: {}, opts: {} }; paintTogether(); return close(T(`${nameOf(m.from)} left the game`, `${nameOf(m.from)} 离开了游戏`)); }
       if (session.inst && session.inst.receive) session.inst.receive(m.t, m.d || {});
     });
-    return { close, open, games: GAMES.map((g) => g.id), _session: () => session };
+    return { close, open, invite, accept, games: GAMES.map((g) => g.id), _session: () => session, _table: () => table, _mate: () => mate };
   }
 
   // =====================================================================================
@@ -248,7 +390,7 @@
     const kd = onKey(true); const ku = onKey(false);
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
     const hold = (btn, k) => {
-      const dn = (e) => { e.preventDefault(); if (k === 'j' && !input.j) input.jPressedAt = now(); input[k] = true; btn.classList.add('on'); };
+      const dn = (e) => { e.preventDefault(); if (k === 'j' && !input.j) input.jPressedAt = now(); input[k] = true; btn.classList.add('on'); if (navigator.vibrate) navigator.vibrate(k === 'j' ? 12 : 6); try { btn.setPointerCapture(e.pointerId); } catch { /* fine */ } };
       const up = (e) => { e.preventDefault(); input[k] = false; btn.classList.remove('on'); };
       btn.addEventListener('pointerdown', dn); btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up); btn.addEventListener('pointerleave', up);
     };
@@ -419,7 +561,7 @@
       ctx.font = '600 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = col.c; ctx.fillText(label, cx, y - 10);
     }
 
-    load(0); rafId = requestAnimationFrame(frame);
+    load(Math.max(0, Math.min(LEVELS.length - 1, (api.opts && +api.opts.level) || 0))); rafId = requestAnimationFrame(frame);
     api.countdown(() => { running = true; });
     return {
       receive(t, d) {

@@ -179,6 +179,12 @@
       $('playEnd').hidden = !g;
       $('playEnd').textContent = g && g.over ? t('playBackToShelf') : t('playEndGame');
       $('playNow').textContent = g ? (g.over ? t('playJustPlayed', t(`game_${g.kind}`)) : t('playNowPlaying', t(`game_${g.kind}`))) : t('playPickAGame');
+      // Gallery and Our words are Draw & Guess's; the tab itself only while a game is on.
+      const draw = !!(g && g.kind === 'draw');
+      for (const sec of document.querySelectorAll('#playPanel .pp-sec')) sec.hidden = !draw;
+      document.body.classList.toggle('play-game-on', !!g);
+      const tab = $('tabMode');
+      if (tab && document.body.dataset.mode === 'play') { tab.hidden = !g; if (!g && tab.getAttribute('aria-selected') === 'true') { const c = $('tabChat'); if (c) c.click(); } }
     }
 
     // ---- Draw & Guess and Draw together (D-194) ------------------------------------
@@ -284,7 +290,8 @@
     // Its language changed: the words again.
     if (window.I18N) new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     render();
-    return { refresh, render };
+    setTimeout(() => { try { renderPanel(); } catch { /* not ready */ } }, 0);
+    return { refresh, render, renderPanel };
   }
   window.PlayUI = { create };
 }());

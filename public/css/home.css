@@ -16,8 +16,8 @@
   --seal: #c2364d;
   --seal-deep: #9c2a3f;
   --gold: #f3cf91;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", "Droid Serif", "DejaVu Serif", "Liberation Serif", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif; /* Latin first: its punctuation; Chinese falls through to Song */
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --serif: var(--font-display); /* Latin first: its punctuation; Chinese falls through to Song */
+  --sans: var(--font-ui);
   /* the shared tokens, for anything from base.css on these pages */
   --bg: var(--night); --surface: var(--wine); --surface-2: var(--wine-up); --surface-3: #45294d;
   --line: var(--rule); --line-soft: rgba(244, 167, 185, 0.12);
@@ -135,7 +135,7 @@ html:has(body.home-page) { background: #1f1226; overflow-x: hidden; }
 .env-flap { position: absolute; left: 0; top: 0; width: 100%; height: 96px; display: block; }
 .env-clasp { position: absolute; left: 50%; top: 46px; transform: translateX(-50%); width: 58px; height: 58px; border-radius: 50%; z-index: 2;
   display: grid; place-items: center; background: #e9c67c; box-shadow: 0 0 0 3px #b5122d, 0 0 0 5px #e9c67c, 0 4px 10px rgba(0, 0, 0, 0.35); }
-.env-clasp span { font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 30px; line-height: 1; font-weight: 700; color: #b5122d; }
+.env-clasp span { font-family: var(--font-display); font-size: 30px; line-height: 1; font-weight: 700; color: #b5122d; }
 .env-cloud { position: absolute; bottom: 16px; width: 54px; height: 30px; z-index: 1; }
 .env-cloud-l { left: 18px; }
 .env-cloud-r { right: 18px; transform: scaleX(-1); }
