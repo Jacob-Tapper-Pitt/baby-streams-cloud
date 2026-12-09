@@ -11,15 +11,28 @@ variable "origin_secret" {
   sensitive = true
 }
 
+# CloudFront's VPC origin connects from CloudFront's own addresses (its
+# origin-facing managed prefix list), not from inside the VPC.
+data "aws_ec2_managed_prefix_list" "cloudfront" {
+  name = "com.amazonaws.global.cloudfront.origin-facing"
+}
+
 resource "aws_security_group" "alb" {
   name_prefix = "${var.name}-alb-"
   vpc_id      = var.vpc_id
   ingress {
-    description = "the CloudFront VPC origin, the API Gateway VPC link, the register Lambda: all inside the VPC"
+    description = "the API Gateway VPC link and the register Lambda: inside the VPC"
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
     cidr_blocks = [var.vpc_cidr]
+  }
+  ingress {
+    description     = "the CloudFront VPC origin (CloudFront origin-facing addresses); the origin header rule still applies"
+    from_port       = 80
+    to_port         = 80
+    protocol        = "tcp"
+    prefix_list_ids = [data.aws_ec2_managed_prefix_list.cloudfront.id]
   }
   egress {
     from_port   = 0
