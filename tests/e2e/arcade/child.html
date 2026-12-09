@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- One player's screen in the arcade harness (tests/e2e/arcade/parent.html relays between two). -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../../public/css/base.css"><link rel="stylesheet" href="../../../public/css/player.css">
+<style>body { margin: 0; background: #1F1226; } .play-stage { min-height: 100vh; }</style></head>
+<body class="player-page" data-mode="play">
+<div class="play-stage" id="playStage"><section class="play-shelf" id="playShelf"><p style="color:#9C8399">(the rest of Play's shelf)</p></section></div>
+<script>
+  const role = new URLSearchParams(location.search).get('role');
+  window.I18N = { lang: 'en' };
+  const handlers = {};
+  window.__sock = { emit: (name, m) => parent.postMessage({ from: role, name, m }, '*'), on: (e, f) => { (handlers[e] = handlers[e] || []).push(f); } };
+  window.addEventListener('message', (e) => { if (e.data && e.data.name === 'play_rt') (handlers.play_rt || []).forEach((f) => f(e.data.m)); });
+</script>
+<script src="../../../public/js/play-arcade.js"></script>
+<script>window.__arc = BSArcade.create({ socket: __sock, role, nameOf: (r) => (r === 'host' ? 'Jacob' : 'Mei'), osd: (t) => console.log('osd', t) });</script>
+</body></html>

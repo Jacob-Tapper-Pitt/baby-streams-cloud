@@ -21,7 +21,6 @@ Not in this edition (they were in the laptop version): Music, Karaoke, Explore a
 ## 3. In every mode
 
 - **Chat**, translated between English and Chinese by our own model (FastAPI + vLLM), Amazon Translate when the model can't; reactions, typing, "seen", photos, voice messages (their words written out by Amazon Transcribe and translated).
-- **Calls**: voice and video (WebRTC; TURN credentials from Secrets Manager).
 - **Subtitles**: upload (SRT, VTT, ASS; bilingual files split), timing, two at once, styling, OpenSubtitles search; translated by our own model as a background job (the track grows while you watch); made from the speech by Amazon Transcribe (uploads only).
 - **Explain this line**: paused on a subtitle, the model explains it in the reader's language (the guest in Chinese, the host in English), streamed.
 - **Chat is never stored or logged** (D-07). The AI service logs token counts, never text.

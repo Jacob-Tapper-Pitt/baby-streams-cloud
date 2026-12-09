@@ -61,7 +61,7 @@ and create an **environment** named `aws` (Settings → Environments; add yourse
 
 **The AI service starts off** (it's the expensive part: about $0.40 an hour). Run **Actions → scale** with "on" when you're about to use it; the model takes several minutes to load. Turn it off afterwards. Meanwhile chat isn't translated by our model (on a paid-plan account, Amazon Translate covers it).
 
-**What it costs while deployed**, roughly: the core task, the load balancer and a few small things about $2 a day; the AI service $0.40 an hour while on; the worker about $0.10 an hour while converting. Run **Actions → destroy** when you won't use it for a while (uploads and data go too); a push to `main` brings it all back.
+**What it costs while deployed**, roughly: the core task, the load balancer and a few small things about $2 a day; the AI service $0.40 an hour while on; the worker about $0.10 an hour while converting. Between sessions, **Actions → scale → everything: pause** stops every server (about $0.60 a day; **resume** takes about 2 minutes). **Actions → destroy** removes everything, uploads and data included; rebuilding takes 25–35 minutes, mostly CloudFront.
 
 **On AWS's free plan**, MediaConvert, Amazon Transcribe and Amazon Translate aren't available, so the worker converts uploads with ffmpeg, subtitles from speech are off, and there's no backup translator. On a paid-plan account, set the repository variables `TRANSLATE_ENABLED` and `TRANSCRIBE_ENABLED` to `true`.
 

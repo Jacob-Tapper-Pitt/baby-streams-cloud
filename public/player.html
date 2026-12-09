@@ -8,7 +8,6 @@
 <title>Baby Streams</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-<link rel="manifest" href="manifest.json" />
 <link rel="stylesheet" href="css/base.css" />
 <link rel="stylesheet" href="css/player.css" />
 <link rel="stylesheet" href="css/cats.css" />
@@ -145,14 +144,6 @@
           </form>
           <p class="le-msg" id="linkExpiredMsg" role="status"></p>
         </div>
-        <div class="call-incoming" id="callIncoming" role="alertdialog" hidden>
-          <span id="callIncomingText"></span>
-          <div class="call-incoming-actions">
-            <button type="button" class="btn small primary" id="callAnswer" data-i18n="callAnswer">Answer</button>
-            <button type="button" class="btn small" id="callAnswerVideo" data-i18n="callAnswerVideo">With video</button>
-            <button type="button" class="btn small ghost" id="callDecline" data-i18n="callDecline">Decline</button>
-          </div>
-        </div>
         <button type="button" class="skip-btn" id="skipBtn" hidden></button>
         <div class="share-bar" id="shareBar" role="status" hidden>
           <span class="share-dot" aria-hidden="true"></span>
@@ -227,7 +218,7 @@
         </div>
 
         <div class="reaction-picker" id="reactionPicker" hidden>
-          <button type="button" data-react="heart" aria-label="Heart"><svg class="i"><use href="#i-heart"/></svg></button>
+          <button type="button" data-react="heart" aria-label="Heart">❤️</button>
           <button type="button" data-react="laugh" aria-label="Laugh">😂</button>
           <button type="button" data-react="wow" aria-label="Wow">😮</button>
           <button type="button" data-react="cry" aria-label="Cry">😭</button>
@@ -266,7 +257,7 @@
             <p class="pp-hint" id="lnDict" hidden data-i18n="lnDictLoading">The dictionary is downloading (once): words from your chats will appear here soon.</p>
             <div class="ln-gift" id="lnGift">
               <b class="lng-title" id="lngTitle"></b>
-              <div class="lng-form" id="lngForm"><input type="text" id="lngWord" maxlength="40" data-i18n-placeholder="lnGiftWord" placeholder="A word in your language" /><input type="text" id="lngMeaning" maxlength="120" data-i18n-placeholder="lnGiftMeaning" placeholder="Its meaning in theirs (or leave it: translated)" /><button type="button" class="btn small primary" id="lngSend" data-i18n="lnGiftSend">Send 🎁</button></div>
+              <div class="lng-form" id="lngForm"><input type="text" id="lngWord" maxlength="40" data-i18n-placeholder="lnGiftWord" placeholder="A word in your language" /><input type="text" id="lngMeaning" maxlength="120" data-i18n-placeholder="lnGiftMeaning" placeholder="Its meaning in theirs (or leave it: translated)" /><button type="button" class="btn small primary" id="lngSend" data-i18n="lnGiftSend">Send</button></div>
               <span class="lng-sent" id="lngSent"></span><span class="lng-got" id="lngGot"></span><span class="lng-streak" id="lngStreak"></span>
             </div>
             <h3 class="ln-h" id="lnSugHead" hidden data-i18n="lnFromLife">From your life</h3>
@@ -280,7 +271,7 @@
           <section class="ln-session" id="lnSession" hidden>
             <div class="ln-top"><span class="ln-prog" id="lnProg"><i></i></span><span class="pp-hint" id="lnCount"></span><button type="button" class="icon-btn small" id="lnQuit" data-i18n-label="close"><svg class="i"><use href="#i-close"/></svg></button></div>
             <div class="ln-front" id="lnFront"></div>
-            <button type="button" class="btn small ghost ln-say" id="lnSay">🔊</button>
+            <button type="button" class="btn small ghost ln-say" id="lnSay" aria-label="Listen"><svg class="ln-ic" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
             <div class="ln-choices" id="lnChoices"></div>
             <div class="ln-speak" id="lnSpeakBox" hidden>
               <button type="button" class="ln-hold" id="lnHold" data-i18n="lnHold">🎙 Hold to say it</button>
@@ -300,7 +291,7 @@
             <div class="ln-speak" id="ltpSayBox" hidden><button type="button" class="ln-hold" id="ltpHold" data-i18n="lnSayItToo">🎙 Hold, and say it too</button><div class="tone-strip" id="ltpStrip" hidden></div></div>
             <button type="button" class="btn primary" id="ltpNext" hidden data-i18n="wyrNext">Next</button>
           </section>
-          <section class="ln-done" id="lnDone" hidden><span class="pe-score">🎉</span><p class="ln-done-text" id="lnDoneText"></p><button type="button" class="btn primary" id="lnBack" data-i18n="lnBack">Back</button></section>
+          <section class="ln-done" id="lnDone" hidden><span class="ln-done-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#2D1A33" stroke="#F3CF91" stroke-width="3"/><path d="M20 33l8 8 16-18" fill="none" stroke="#F3CF91" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p class="ln-done-text" id="lnDoneText"></p><button type="button" class="btn primary" id="lnBack" data-i18n="lnBack">Back</button></section>
         </div>
         
         <!-- Play (spec 23.4, D-193): the shelf, a game, its end. -->
@@ -436,29 +427,11 @@
                 <button type="button" class="round-btn labelled" id="prepareBtn" hidden><svg class="i"><use href="#i-sparkle"/></svg><span></span></button>
                 <button type="button" class="round-btn labelled" id="stopNowBtn" data-i18n-label="stopTitle"><svg class="i"><use href="#i-stop"/></svg><span data-i18n="stopTitle">Stop playing</span></button>
               </div>
-              <button type="button" class="round-btn" id="callBtn" data-i18n-label="callStart" title=""><svg class="i"><use href="#i-phone"/></svg></button>
-              <button type="button" class="round-btn" id="callVideoBtn" data-i18n-label="callStartVideo" title=""><svg class="i"><use href="#i-cam"/></svg></button>
             </div>
           </div>
         </div>
         <!-- The call strip (D-125): only during a call, a fixed small height,
              collapsible to one line; never over the film or the panels. -->
-        <div class="call-card" id="callBar" data-state="idle">
-          <div class="call-row">
-            <span class="call-dot" aria-hidden="true"></span>
-            <span class="call-status" id="callStatus" role="status"></span>
-            <button type="button" class="round-btn" id="callMicBtn" data-i18n-label="callMute" title=""><svg class="i"><use href="#i-mic"/></svg></button>
-            <button type="button" class="round-btn" id="callCamBtn" data-i18n-label="callCamera" title=""><svg class="i"><use href="#i-cam"/></svg></button>
-            <button type="button" class="round-btn danger" id="callHangBtn" data-i18n-label="callHang"><svg class="i"><use href="#i-phone"/></svg></button>
-            <button type="button" class="round-btn ghost" id="callCollapse" data-i18n-label="callCollapse" aria-expanded="true"><svg class="i"><use href="#i-chevron"/></svg></button>
-          </div>
-          <div class="call-videos" id="callVideos" hidden>
-            <figure class="call-tile remote" id="callRemoteTile"><video id="callRemoteVideo" autoplay playsinline muted hidden></video><figcaption id="callRemoteName"></figcaption></figure>
-            <figure class="call-tile self" id="callSelfTile"><video id="callSelfVideo" autoplay playsinline muted hidden></video><figcaption id="callSelfName"></figcaption><button type="button" class="tile-flip" id="callFlip" data-i18n-label="callFlip"><svg class="i"><use href="#i-refresh"/></svg></button></figure>
-          </div>
-          <p class="call-hint" id="callHint" hidden data-i18n="callHint">Headphones stop the echo: without them, the film’s sound reaches the other side through your microphone.</p>
-          <audio id="callRemoteAudio" autoplay playsinline hidden></audio>
-        </div>
         <div class="variant-chips" id="variantChips" role="radiogroup" hidden></div>
 
       </div>
@@ -508,7 +481,7 @@
           <p class="typing" id="typing" aria-live="polite"></p>
           <form class="chat-form" id="chatForm" autocomplete="off">
             <div class="quick-react" id="quickReact">
-              <button type="button" data-react="heart" aria-label="Heart"><svg class="i"><use href="#i-heart"/></svg></button>
+              <button type="button" data-react="heart" aria-label="Heart">❤️</button>
               <button type="button" data-react="laugh" aria-label="Laugh">😂</button>
               <button type="button" data-react="wow" aria-label="Wow">😮</button>
               <button type="button" data-react="cry" aria-label="Cry">😭</button>
@@ -563,7 +536,7 @@
           <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
           <input id="libSearch" type="search" data-i18n-placeholder="libSearch" data-i18n-label="libSearch" />
         </label>
-        <button type="button" class="icon-btn small needs-host" id="libScan" data-i18n-label="scanNow" title="Scan for new files"><svg class="i"><use href="#i-refresh"/></svg></button>
+        <button type="button" class="icon-btn small needs-host" id="libScan" hidden data-i18n-label="scanNow" title="Scan for new files"><svg class="i"><use href="#i-refresh"/></svg></button>
         <button type="button" class="icon-btn small needs-host" id="libAddLink" data-i18n-label="addLink" title="Add a link"><svg class="i"><use href="#i-link"/></svg></button>
         </div>
         <div class="panel-scroll" id="libScroll">
@@ -624,10 +597,10 @@
         </div>
       </div>
       <p class="set-hint audio-note" id="audioOutNote" hidden data-i18n="audioOutNote">This device chooses its own speakers; Test plays left, then right.</p>
-      <label class="set-row"><span class="set-text"><span class="set-label" data-i18n="audioHeadphones">I’m using headphones</span><span class="set-hint" data-i18n="audioHeadphonesHint">For karaoke: your voice stays natural (no echo cancelling).</span></span><input type="checkbox" class="switch" id="audioHeadphones" /></label>
+      <label class="set-row" hidden><span class="set-text"><span class="set-label" data-i18n="audioHeadphones">I’m using headphones</span><span class="set-hint" data-i18n="audioHeadphonesHint">For karaoke: your voice stays natural (no echo cancelling).</span></span><input type="checkbox" class="switch" id="audioHeadphones" /></label>
       <label class="set-row set-range" hidden><span class="set-text"><span class="set-label"><span data-i18n="singDelay">Singing delay</span> <output id="audioSingOffsetOut">0 ms</output></span><span class="set-hint" data-i18n="singDelayHint">If a recorded take sounds late against the music, move this left; early, right.</span></span><input type="range" id="audioSingOffset" min="-200" max="300" step="10" value="0" /></label>
-      <label class="set-row"><span class="set-text"><span class="set-label" data-i18n="audioNoise">Noise suppression</span><span class="set-hint" data-i18n="audioNoiseHint">For calls and voice messages: quieter background.</span></span><input type="checkbox" class="switch" id="audioNoise" /></label>
-      <label class="set-row"><span class="set-text"><span class="set-label" data-i18n="audioGain">Automatic volume</span><span class="set-hint" data-i18n="audioGainHint">Evens out your voice in calls.</span></span><input type="checkbox" class="switch" id="audioGain" /></label>
+      <label class="set-row"><span class="set-text"><span class="set-label" data-i18n="audioNoise">Noise suppression</span><span class="set-hint" data-i18n="audioNoiseHint">For voice messages: a quieter background.</span></span><input type="checkbox" class="switch" id="audioNoise" /></label>
+      <label class="set-row"><span class="set-text"><span class="set-label" data-i18n="audioGain">Automatic volume</span><span class="set-hint" data-i18n="audioGainHint">Evens out your voice in voice messages.</span></span><input type="checkbox" class="switch" id="audioGain" /></label>
     </div>
 
     <div id="qualitySection" hidden>
@@ -678,7 +651,7 @@
 
     <h3 class="set-heading" data-i18n="setHelp">Help</h3>
     <div class="set-card">
-      <button type="button" class="set-row set-action" id="openInstall" hidden><span class="set-label" data-i18n="addToHome">Add to home screen</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <button type="button" class="set-row set-action" id="openInstall" hidden data-never="1"><span class="set-label" data-i18n="addToHome">Add to home screen</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></button>
       <a class="set-row set-action" id="openCheck" href="check.html"><span class="set-label" data-i18n="runCheck">Check this device</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></a>
       <button type="button" class="set-row set-action" id="openStats"><span class="set-label" data-i18n="statsToggle">Show playback stats</span><kbd class="set-kbd">I</kbd></button>
     </div>
@@ -915,6 +888,7 @@
 <script src="js/tones.js"></script>
 <script src="js/learn.js"></script>
 <script src="js/play-more.js"></script>
+<script src="js/play-arcade.js"></script>
 <script src="js/play.js"></script>
 <script src="js/modes.js"></script>
 <script src="js/player.js"></script>

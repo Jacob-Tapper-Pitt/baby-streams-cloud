@@ -225,9 +225,20 @@ The AI service starts **off** (it's the expensive part, about $0.40 an hour).
 
 If chat isn't translated after 15 minutes: AWS console → **CloudWatch → Log groups → /bs/llm**, and send Claude the last lines.
 
+### 6.3b Screen sharing across networks (an optional relay)
+
+When you share your screen, your partner gets the picture over a direct connection, well under a second behind. Some networks (mobile data, many in China) can't connect directly; then the picture comes through the server instead, a few seconds behind. A relay (a TURN server) keeps it direct:
+
+1. Create a free Cloudflare account, then in its dashboard open **Realtime → TURN Server → Create**.
+2. Copy the **Key ID** and the **API token** it shows.
+3. In GitHub: **Settings → Secrets and variables → Actions → Secrets** tab → **New repository secret**, twice: `CLOUDFLARE_TURN_KEY_ID` and `CLOUDFLARE_TURN_API_TOKEN`.
+4. Run **Actions → deploy** (or push).
+
 ### 6.4 Play and Learn
 
-In the room, the pill at the top: **Play** (try Would You Rather or a board game together), **Learn** (set it up and do a few cards; the voice comes from Amazon Polly).
+- **Play → Play together**: Lantern Path (choose any of its 6 levels under the game; Seesaw starts you apart), Tea House (the host makes teas, the guest snacks), Four in a Row, Gomoku, Dots and Boxes, Memory Pairs. Each of you plays on your own screen.
+- **Play, further down**: Draw & Guess, Would You Rather, Know Me, the daily question, and the board games (chess, xiangqi, reversi, Gomoku, Connect Four), which can be set aside and resumed a move a day.
+- **Learn**: set it up once, then "Start today's session"; the Tone practice is for Chinese.
 
 ### 6.5 Look behind the scenes (good for the demo video)
 
@@ -242,8 +253,8 @@ In the room, the pill at the top: **Play** (try Would You Rather or a board game
 
 Deployed and idle, it costs about **$2 a day** (the core task, the load balancer, the secrets and a few small things). The AI service adds about **$0.40 an hour** while it's on.
 
-- After each session: **Actions → scale → off**.
-- Not using it for a while: **Actions → destroy** → type `destroy`. Everything goes, uploads and accounts included. A push to `main` (or running **deploy**) brings it all back in about 30 minutes.
+- After each session: **Actions → scale → everything: pause** (the AI goes off with it). Everything stops except CloudFront, the load balancer, the API and your data: about $0.60 a day, and **scale → everything: resume** brings it back in about 2 minutes. (A full rebuild takes 25–35 minutes, because CloudFront has to spread its settings to every edge location in the world.)
+- Done with it for weeks, or for good: **Actions → destroy** → type `destroy`. Everything goes, uploads and accounts included. A push to `main` (or running **deploy**) brings it all back in about 30 minutes.
 - The budget alert emails you at 80% of $40 a month (change `monthly_budget_usd` in `infra/envs/dev/variables.tf`).
 
 **On the free plan**, subtitles from speech (Amazon Transcribe) and the backup translator (Amazon Translate) aren't available. If you upgrade the account to the paid plan (your remaining credits still apply), add two more repository variables, `TRANSCRIBE_ENABLED` = `true` and `TRANSLATE_ENABLED` = `true`, and run **deploy**.

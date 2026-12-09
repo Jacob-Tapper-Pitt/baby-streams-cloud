@@ -6,7 +6,21 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-  const SRC = { chat: '💬', draw: '🎨', place: '📍', song: '🎤', mine: '✍️', course: '📘', gift: '🎁', fix: '✏️' };
+  // One drawn icon set (emoji look different on every phone).
+  const IC = {
+    chat: '<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" fill="currentColor"/>',
+    draw: '<path d="M4 20l4-1 11-11-3-3L5 16z" fill="currentColor"/><path d="M14 6l3 3" stroke="#1F1226" stroke-width="1.5"/>',
+    place: '<path d="M12 22s7-7.2 7-12.5A7 7 0 0 0 5 9.5C5 14.8 12 22 12 22z" fill="currentColor"/><circle cx="12" cy="9.5" r="2.6" fill="#1F1226"/>',
+    song: '<path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="18" r="2.6" fill="currentColor"/><circle cx="17" cy="16" r="2.6" fill="currentColor"/>',
+    mine: '<path d="M4 20l4-1 11-11-3-3L5 16z" fill="currentColor"/>',
+    course: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" fill="currentColor"/><path d="M8 7h7" stroke="#1F1226" stroke-width="1.6"/>',
+    gift: '<rect x="3" y="9" width="18" height="5" rx="1" fill="currentColor"/><rect x="5" y="14" width="14" height="7" rx="1" fill="currentColor"/><path d="M12 9v12" stroke="#1F1226" stroke-width="1.6"/><path d="M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z" fill="currentColor"/>',
+    fix: '<path d="M4 20l4-1 11-11-3-3L5 16z" fill="currentColor"/>',
+    speaker: '<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    flame: '<path d="M12 22c4.4 0 7-2.9 7-6.6 0-3.9-3-6.1-4-9.4-.6 2.4-2 3.6-3 4.2C12 7.6 10.6 4.6 8 2c.4 3.6-3 6.4-3 11.4C5 19.1 7.6 22 12 22z" fill="#F3CF91"/><path d="M12 22c-2.2 0-3.5-1.5-3.5-3.4 0-2 1.6-3.1 2.1-4.8.9 1.1 2.4 1.6 2.4 1.6s1.5 1.3 1.5 3.2c0 1.9-1.3 3.4-2.5 3.4z" fill="#E57A97"/>',
+  };
+  const icon = (name, cls = 'ln-ic') => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); s.innerHTML = IC[name] || ''; return s; };
+  const SRC = { chat: 'chat', draw: 'draw', place: 'place', song: 'song', mine: 'mine', course: 'course', gift: 'gift', fix: 'fix' };
   // Tone practice (D-203): sets that differ only by their tone.
   const TONE_SETS = [['妈mā', '麻má', '马mǎ', '骂mà'], ['八bā', '拔bá', '把bǎ', '爸bà'], ['汤tāng', '糖táng', '躺tǎng', '烫tàng'], ['诗shī', '十shí', '使shǐ', '是shì'], ['一yī', '姨yí', '椅yǐ', '意yì'], ['温wēn', '文wén', '吻wěn', '问wèn'], ['飞fēi', '肥féi', '匪fěi', '费fèi'], ['书shū', '熟shú', '鼠shǔ', '树shù'], ['猫māo', '毛máo', '好hǎo', '帽mào'], ['天tiān', '甜tián', '舔tiǎn', '店diàn']];
   const TONE_NAME = { 1: '¯', 2: '´', 3: 'ˇ', 4: '`', 5: '·' };
@@ -128,7 +142,7 @@
         c.querySelector('.lnc-what').textContent = s ? t(s.target === 'zh' ? 'lnLearnsZh' : 'lnLearnsEn') : t('lnNotYet');
         c.querySelector('.lnc-known').textContent = s ? String(s.known) : '—';
         c.querySelector('.lnc-due').textContent = s ? t('lnDueN', s.due) : '';
-        c.querySelector('.lnc-streak').textContent = s && s.streak ? `🔥 ${s.streak}` : '';
+        { const st = c.querySelector('.lnc-streak'); st.textContent = ''; if (s && s.streak) { st.append(icon('flame', 'ln-ic flame'), document.createTextNode(String(s.streak))); st.title = t('lnStreakTitle') || ''; } }
         c.querySelector('.lnc-bar i').style.width = s && s.course ? `${Math.min(100, (s.learning / s.course) * 100)}%` : '0%';
       }
       // Today's: what's due, and the new words left of today's (not the day's whole allowance again).
@@ -148,10 +162,10 @@
       for (const x of sugs.slice(0, 20)) {
         const row = el('div', 'ln-sug');
         const txt = el('span', 'lns-text'); txt.append(el('b', '', x.w), el('span', 'lns-r', x.r || ''), el('span', 'lns-m', x.m));
-        const src = el('span', 'lns-src', SRC[x.src] || '•'); src.title = t(`lnSrc_${x.src}`) || '';
+        const src = el('span', 'lns-src'); src.append(icon(SRC[x.src] || 'course')); src.title = t(`lnSrc_${x.src}`) || '';
         const yes = el('button', 'btn small primary', t('lnLearnIt')); yes.type = 'button'; yes.addEventListener('click', async () => { const r = await send('learn:decide', { id: x.id, accept: true }); if (r && r.ok) { sugs = r.suggestions; renderSugs(); osd(t('lnAdded', x.w)); } });
         const no = el('button', 'btn small ghost', '✕'); no.type = 'button'; no.title = t('lnSkip'); no.addEventListener('click', async () => { const r = await send('learn:decide', { id: x.id, accept: false }); if (r && r.ok) { sugs = r.suggestions; renderSugs(); } });
-        const say = el('button', 'btn small ghost', '🔊'); say.type = 'button'; say.addEventListener('click', () => speak(x.w, me.target));
+        const say = el('button', 'btn small ghost ln-say'); say.type = 'button'; say.setAttribute('aria-label', t('sayIt') || 'Listen'); say.append(icon('speaker')); say.addEventListener('click', () => speak(x.w, me.target));
         row.append(src, txt, say, yes, no); box.appendChild(row);
       }
     }
@@ -177,7 +191,7 @@
       $('lnCount').textContent = t('lnLeft', q.length + 1);
       const tz = sess.target; const front = $('lnFront'); front.innerHTML = '';
       if (cur.kind === 'recognise') { front.append(el('span', 'ln-word', cur.w)); if (cur.r) front.append(el('span', 'ln-read', cur.r)); speakLater(cur.w, tz); }
-      else if (cur.kind === 'listen') { const b = el('button', 'ln-listen', '🔊'); b.type = 'button'; b.addEventListener('click', () => speak(cur.w, tz)); front.append(el('span', 'ln-hint', t('lnListenHint')), b); speakLater(cur.w, tz); }
+      else if (cur.kind === 'listen') { const b = el('button', 'ln-listen'); b.append(icon('speaker', 'ln-ic big')); b.setAttribute('aria-label', t('sayIt') || 'Listen'); b.type = 'button'; b.addEventListener('click', () => speak(cur.w, tz)); front.append(el('span', 'ln-hint', t('lnListenHint')), b); speakLater(cur.w, tz); }
       else if (cur.kind === 'speak') { front.append(el('span', 'ln-hint', t('lnSpeakHint')), el('span', 'ln-word', cur.w)); if (cur.r) front.append(el('span', 'ln-read', cur.r)); front.append(el('span', 'ln-mean small', cur.m)); }
       else front.append(el('span', 'ln-mean', cur.m));
       if (cur.isNew) front.prepend(el('span', 'ln-new', t('lnNewWord')));
@@ -208,6 +222,7 @@
       if (cur.ex) fb.append(el('span', 'lnf-ex', `“${cur.ex}”`));
       if (cur.kind !== 'recognise') speak(cur.w, sess.target);
       $('lnRate').hidden = false;
+      if (fb.scrollIntoView) setTimeout(() => $('lnRate').scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60); // phones: the verdict in view
       const tonesOff = toneResult && toneResult.ok && toneResult.right < toneResult.of;
       for (const b of $('lnRate').children) { const g = Number(b.dataset.g); b.hidden = ok ? g === 1 : g !== 1; b.classList.toggle('primary', ok ? g === (tonesOff ? 2 : 3) : g === 1); }
     }
@@ -245,6 +260,13 @@
       if (sess.target === 'zh' && card.r && window.Tones) samplesOf(blob).then((x) => { if (x && cur === card) showTones(Tones.analyse(x.samples, x.rate, card.r), $('lnToneStrip')); });
       const r = await fetch(`/api/learn/speak?card=${encodeURIComponent(card.id)}`, { method: 'POST', headers: { ...o.headers(), 'Content-Type': blob.type }, body: blob }).then((x) => x.json()).catch(() => null);
       if (cur !== card) return;
+      if (r && r.error === 'no_speech') {
+        // No speech service on this server: hear yourself back, and judge it.
+        $('lnHeard').textContent = t('lnSelfCheck'); $('lnHeard').dataset.v = '';
+        try { const a = new Audio(URL.createObjectURL(blob)); a.play().catch(() => {}); } catch { /* no playback */ }
+        $('lnSpeakMore').hidden = false;
+        return;
+      }
       if (!r || !r.ok) { $('lnHeard').textContent = t('lnNotHeard'); return; }
       tries++;
       $('lnHeard').textContent = r.heard ? t('lnHeardIt', `${r.heard}${r.heardReading ? ` (${r.heardReading})` : ''}`) : t('lnNothingHeard');

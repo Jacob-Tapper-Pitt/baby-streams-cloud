@@ -111,3 +111,20 @@ test('uploads that play as they are: stored under media/, ready when complete, n
   assert.equal((await up.complete('t1', m.id)).state, 'processing');
   assert.equal(catalog.get(m.id).progress, 0);
 });
+
+test('removing a title: its files leave S3 and it leaves the library; only its owner can', async () => {
+  const s3 = fakeS3('bs-media'); const table = new AppTable();
+  const catalog = new TableCatalog({ table });
+  const up = new Uploads({ s3, catalog, table, log: quiet });
+  const r = await up.start('t1', { fileName: 'Film.mkv', size: 10 });
+  await s3.put(`uploads/t1/${r.id}/source.mkv`, Buffer.from('x'));
+  await s3.put(`media/t1/${r.id}/master.m3u8`, Buffer.from('#EXTM3U'));
+  await s3.put(`media/t1/${r.id}/v_00000.m4s`, Buffer.from('seg'));
+  await s3.put('media/t1/up-otherotherx/master.m3u8', Buffer.from('#EXTM3U'));
+  assert.equal((await up.remove('t2', r.id)).ok, false, 'another owner: not found');
+  const done = await up.remove('t1', r.id);
+  assert.equal(done.ok, true); assert.equal(done.removed, 3);
+  assert.equal(catalog.get(r.id), null);
+  assert.deepEqual((await s3.list(`media/t1/${r.id}/`)), []);
+  assert.equal((await s3.list('media/t1/up-otherotherx/')).length, 1, 'other titles untouched');
+});

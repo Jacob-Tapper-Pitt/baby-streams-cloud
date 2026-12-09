@@ -394,11 +394,11 @@
         const st = document.createElement('span');
         st.className = `item-state ${it.state === 'failed' ? 'failed' : 'busy'}`;
         st.textContent = it.state === 'failed' ? 'Couldn’t convert this video' : it.state === 'uploading' ? 'Upload not finished: choose the file again in Add videos'
-          : Number.isFinite(it.progress) && it.progress > 0 ? `Converting for smooth playback: ${it.progress}%` : 'Converting for smooth playback (starting)…';
+          : Number.isFinite(it.progress) && it.progress > 0 ? `Converting: ${it.progress}%` : 'Waiting for the converter to start (about 2 minutes)…';
         b.querySelector('.item-text').appendChild(st);
-        b.setAttribute('aria-disabled', 'true');
+        b.classList.add('not-ready');
       }
-      b.addEventListener('click', () => { if (!notReady) select(it); });
+      b.addEventListener('click', () => select(it)); // not ready yet: chosen to be removed (the bar shows only Remove)
       b.addEventListener('dblclick', () => { if (!notReady) { select(it); el.watchBtn.click(); } });
       if (it.kind === 'link') {
         const row = document.createElement('div');
@@ -428,6 +428,10 @@
   function select(it) {
     selected = it;
     el.pickBar.hidden = false;
+    // Not ready (converting, failed, unfinished): it can only be removed.
+    const ready = !it.state || it.state === 'ready';
+    el.watchBtn.hidden = !ready; el.tempRoomBtn.hidden = !ready;
+    const rm = $('pickRemove'); if (rm) rm.hidden = it.kind !== 'library';
     el.episodePick.hidden = it.kind !== 'series';
     if (it.kind === 'series') {
       el.episodeSelect.innerHTML = '';
@@ -460,7 +464,7 @@
         shows.get(v.series.id).episodes.push({ videoId: v.id, episodeNumber: v.series.episodeNumber, title: v.series.label || v.title });
         continue;
       }
-      out.push({ kind: 'library', id: v.id, title: v.title, poster: v.poster, tags, state: v.state || 'ready', progress: v.progress });
+      out.push({ kind: 'library', id: v.id, title: v.title, poster: v.poster, tags, state: v.state || 'ready', progress: v.progress, addedAt: v.addedAt || 0 });
     }
     for (const s of shows.values()) {
       s.episodes.sort((a, b) => a.episodeNumber - b.episodeNumber);
@@ -474,7 +478,7 @@
           ...(l.warnings || []).map((w) => ({ hevc: 'HEVC — may not play on every phone', av1: 'AV1 — may not play on every phone', dolby_audio: 'Dolby audio — may be silent in browsers' }[w]))].filter(Boolean),
       });
     }
-    return out.sort((a, b) => a.title.localeCompare(b.title));
+    return out.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0) || a.title.localeCompare(b.title)); // newest first
   }
 
   async function loadLibrary() {
@@ -498,6 +502,14 @@
   }
 
   el.search.addEventListener('input', render);
+  $('pickRemove').addEventListener('click', async () => {
+    const it = selected; if (!it || it.kind !== 'library') return;
+    if (!window.confirm(`Remove “${it.title}” from your library? Its video is deleted.`)) return;
+    el.pickMsg.textContent = '';
+    let r; try { r = await api('POST', `/api/titles/${encodeURIComponent(it.id)}/remove`, {}); } catch (e) { if (!(e instanceof SignedOut)) el.pickMsg.textContent = 'Network error. Try again.'; return; }
+    if (!r.ok) { el.pickMsg.textContent = 'Couldn’t remove it. Try again.'; return; }
+    selected = null; el.pickBar.hidden = true; loadLibrary();
+  });
   el.watchBtn.addEventListener('click', () => { const id = selectedId(); if (id) watchInOurRoom(id); });
 
 

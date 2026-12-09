@@ -61,6 +61,17 @@ variable "opensubtitles_api_key" {
   default   = ""
   sensitive = true
 }
+variable "cloudflare_turn_key_id" {
+  type        = string
+  default     = ""
+  sensitive   = true
+  description = "Cloudflare Realtime TURN key id: a relay for calls between networks that can't connect directly"
+}
+variable "cloudflare_turn_api_token" {
+  type      = string
+  default   = ""
+  sensitive = true
+}
 variable "alert_email" {
   type    = string
   default = ""

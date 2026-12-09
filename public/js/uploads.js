@@ -214,7 +214,7 @@
     const withSubs = item.subs.length ? ` with ${subsOk} of ${item.subs.length} subtitle file${item.subs.length === 1 ? '' : 's'}` : '';
     setStatus(li, fin.data.state === 'ready'
       ? `Uploaded${withSubs}. Ready to watch in your library.`
-      : `Uploaded${withSubs}. This file needs converting so every phone can play it; the library shows how far along it is.`, 'ok');
+      : `Uploaded${withSubs}. Converting it so every phone can play it: see your library.`, 'ok');
     li.querySelector('.up-cancel').remove();
   }
 

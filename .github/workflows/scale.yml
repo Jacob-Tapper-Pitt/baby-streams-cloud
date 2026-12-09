@@ -1,20 +1,25 @@
-# Turn the expensive parts on and off without a deploy (RFC 0001): the AI
-# service (llm: FastAPI + vLLM, about $0.40 an hour per task) and the
-# worker's ceiling. Terraform leaves these alone afterwards.
+# Turn things on and off without a deploy (RFC 0001):
+#   everything: pause   all the servers stop (core, worker, AI); CloudFront, the
+#                       load balancer, the API and the data stay, so resuming takes
+#                       about 2 minutes instead of a 30-minute rebuild. About $0.60 a
+#                       day while paused (mostly the load balancer).
+#   everything: resume  core starts again (and the worker may, when jobs wait).
+#   the AI service      on or off (about $0.40 an hour while on).
+# A push to main (a deploy) also resumes core.
 name: scale
 on:
   workflow_dispatch:
     inputs:
+      everything:
+        description: 'Pause or resume the whole site'
+        type: choice
+        options: ['leave as is', 'pause', 'resume']
+        default: 'leave as is'
       llm:
         description: 'The AI service'
         type: choice
-        options: ['off', 'on (1 task, up to 2)']
-        default: 'off'
-      worker_max:
-        description: 'The most worker tasks (0 stops conversions and jobs)'
-        type: choice
-        options: ['2', '1', '0']
-        default: '2'
+        options: ['leave as is', 'off', 'on (1 task, up to 2)']
+        default: 'leave as is'
 permissions:
   id-token: write
   contents: read
@@ -33,11 +38,22 @@ jobs:
         shell: bash
         run: |
           set -e
-          if [ "${{ inputs.llm }}" = "off" ]; then MIN=0; MAX=0; else MIN=1; MAX=2; fi
-          aws application-autoscaling register-scalable-target --service-namespace ecs --resource-id service/bs/llm \
-            --scalable-dimension ecs:service:DesiredCount --min-capacity $MIN --max-capacity $MAX
-          aws ecs update-service --cluster bs --service llm --desired-count $MIN > /dev/null
-          aws application-autoscaling register-scalable-target --service-namespace ecs --resource-id service/bs/worker \
-            --scalable-dimension ecs:service:DesiredCount --min-capacity 0 --max-capacity ${{ inputs.worker_max }}
-          echo "### The AI service: ${{ inputs.llm }}. Workers: up to ${{ inputs.worker_max }}." >> "$GITHUB_STEP_SUMMARY"
-          [ $MIN -gt 0 ] && echo "The model takes several minutes to download and load before chat translation uses it." >> "$GITHUB_STEP_SUMMARY" || true
+          target() { aws application-autoscaling register-scalable-target --service-namespace ecs --resource-id "service/bs/$1" --scalable-dimension ecs:service:DesiredCount --min-capacity "$2" --max-capacity "$3"; }
+          EVERY="${{ inputs.everything }}"; LLM="${{ inputs.llm }}"
+          if [ "$EVERY" = "pause" ]; then
+            target worker 0 0; target llm 0 0
+            for s in core worker llm; do aws ecs update-service --cluster bs --service $s --desired-count 0 > /dev/null; done
+            echo "### Paused. The site shows 'starting up' until you resume (scale → resume, or a push to main)." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$EVERY" = "resume" ]; then
+            target worker 0 2
+            aws ecs update-service --cluster bs --service core --desired-count 1 > /dev/null
+            aws ecs wait services-stable --cluster bs --services core
+            echo "### Resumed: the site is up." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "$LLM" = "off" ]; then
+            target llm 0 0; aws ecs update-service --cluster bs --service llm --desired-count 0 > /dev/null
+            echo "### The AI service is off." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$LLM" != "leave as is" ]; then
+            target llm 1 2; aws ecs update-service --cluster bs --service llm --desired-count 1 > /dev/null
+            echo "### The AI service is starting: the model takes several minutes to load before chat translation uses it." >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -16,7 +16,7 @@
 .status-card.fail { border-color: rgba(255, 92, 122, 0.45); }
 .status-card ul { margin: 0; padding: 0 0 0 18px; color: var(--text-2); font-size: var(--fs-sm); line-height: 1.55; }
 .status-card li { overflow-wrap: anywhere; }
-.status-card[data-card="problems"] ul { max-height: 320px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--fs-xs); }
+.status-card[data-card="problems"][data-status="warn"] ul, .status-card[data-card="problems"] ul:has(li + li) { max-height: 320px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--fs-xs); }
 
 /* Job lines with buttons (D-136). */
 /* A line with buttons: the text keeps room to be read; buttons that don't

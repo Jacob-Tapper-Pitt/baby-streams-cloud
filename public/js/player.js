@@ -120,12 +120,13 @@
   let titleMissing = false;  // the room's title was deleted from the library
   let autoStart = null;      // { at } — start playing once both are loaded ("Watch together now")
   let peer = { connected: false, status: null };
-  let call = null;          // talk while watching (D-111)
+  let call = null;          // the screen share's direct connection (public/js/call.js)
   let prepState = null;     // a smooth copy being made for this title (D-138)
   let modes = null;         // the room's modes (D-154)
   let musicUI = null;       // Music's screen (D-171)
   let karaokeUI = null;     // singing in Karaoke (D-184)
   let playUI = null;        // Play's games (D-193)
+  let arcadeUI = null;      // Play's arcade: real-time games for two (public/js/play-arcade.js)
   let exploreUI = null;     // Explore's map (D-197)
   let learnUI = null;       // Learn (D-201)
   let langSwap = null;      // the language swap (D-204)
@@ -2010,12 +2011,15 @@
     if (!playUI && window.PlayUI) {
       playUI = window.PlayUI.create({ socket, t, osd, nameOf, role, sendChat: (text) => sendChat(text), serverNow: () => (clock ? clock.serverNow() : Date.now()), mediaQuery: () => (mediaToken ? `?t=${encodeURIComponent(mediaToken)}` : '') });
     }
+    // The arcade (its cards top Play's shelf): created once.
+    if (!arcadeUI && window.BSArcade) arcadeUI = window.BSArcade.create({ socket, role, nameOf, osd });
     // Singing in Karaoke (D-184): created once.
     if (!karaokeUI && window.KaraokeUI) {
       karaokeUI = window.KaraokeUI.create({ socket, t, osd, vid, nameOf, role, getLyrics: () => (musicUI ? musicUI.lyrics() : null), getKey: () => karaokeKeyLoaded, canControl: () => canControl(), togglePlay: () => togglePlay(), seekTo: (sec) => { if (!canControl()) return osd(t('onlyHostControls')); userAct('seek', toCanonical(sec)); }, headers: () => ({ 'X-Room-Id': roomId, 'X-Role': role, 'X-Token': token }), currentVideo: () => currentVideo, mediaQuery: () => (mediaToken ? `?t=${encodeURIComponent(mediaToken)}` : ''), getCall: () => call });
     }
     // Talk while watching (D-111): created once, on the first connection.
-    if (!call && window.CallUI && window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    // The screen share's direct connection (D-113): created once, on the first connection.
+    if (!call && window.CallUI && window.RTCPeerConnection) {
       call = window.CallUI.create({
         socket, role, t, osd, nameOf, roomId, token, prefs,
         peerHere: () => peer.connected,
@@ -2026,14 +2030,8 @@
           if (role === 'guest' && isScreen()) loadVariant(variant, 0);
           if (why === 'failed' && role === 'guest' && isScreen()) osd(t('shareDirectFailed'));
         },
-        // The film steps back while your own mic is on (D-128); use headphones: speakers' sound reaches the microphone.
-        onDuck: (on) => {
-          // 30%: the film's sound from speakers is what reaches the other side as an echo (reported).
-          if (on && callVolume === null) { callVolume = vid.volume; vid.volume = Math.round(callVolume * 0.3 * 100) / 100; if (!prefs.get('callTipShown', false)) { osd(t('callHeadphones')); prefs.set('callTipShown', true); } }
-          else if (!on && callVolume !== null) { vid.volume = callVolume; callVolume = null; }
-        },
       });
-    } else if (!window.RTCPeerConnection) { const bar = $('callBar'); if (bar) bar.hidden = true; }
+    }
     socket.on('plan', (m) => { plan = (m && m.plan) || null; renderPlan(); });
     socket.on('subtitle_job', (info) => {
       if (subs) subs.jobDone(info);
@@ -2054,8 +2052,7 @@
     });
     socket.on('upnext', (m) => { if (role === 'guest') showUpNext(m); });
     socket.on('chat', (m) => receiveChat(m));
-    socket.on('chat_correction', (c) => receiveCorrection(c)); // D-204
-    socket.on('seen', (m) => { if (m && m.role === otherRole) showSeen(m.upTo); });
+      socket.on('seen', (m) => { if (m && m.role === otherRole) showSeen(m.upTo); });
     socket.on('typing', (m) => showTyping(m.role, m.typing));
     socket.on('react', (m) => spawnReaction(m.kind, m.role));
     socket.on('subtitles', ({ videoId, tracks } = {}) => {
@@ -2609,7 +2606,7 @@
     m.meta.appendChild(b);
   }
   function showTranslation(m, text, tr, { own = false, from = null } = {}) {
-    if (m.meta.textContent === t('translating')) m.meta.textContent = '';
+    if (m.meta.textContent === t('translating')) m.meta.textContent = tr && tr.failed ? t('notTranslated') : '';
     if (!tr || tr.failed || !tr.text || tr.text.trim() === text.trim()) return;
     if (own) { const line = document.createElement('div'); line.className = 'msg-translation'; line.textContent = tr.text; m.bubble.appendChild(line); addSay(m, line); return; }
     let showingOriginal = false;
@@ -2849,63 +2846,10 @@
     attempt();
   }
 
-  // ---- Corrections (D-204): the other wrote in my language (they're practising it) ----
-  // A difference by character (Chinese) or by word: what went, what came.
-  function diffParts(a, b) {
-    const han = /\p{Script=Han}/u.test(a + b);
-    const A = han ? [...a] : a.split(/(\s+)/); const B = han ? [...b] : b.split(/(\s+)/);
-    const n = A.length; const m = B.length; const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
-    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-    const out = []; let i = 0; let j = 0; const push = (k, s) => { const last = out[out.length - 1]; if (last && last.k === k) last.s += s; else out.push({ k, s }); };
-    while (i < n && j < m) { if (A[i] === B[j]) { push('=', A[i]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) { push('-', A[i]); i++; } else { push('+', B[j]); j++; } }
-    while (i < n) push('-', A[i++]); while (j < m) push('+', B[j++]);
-    return out;
-  }
-  function offerCorrection(entry, msg) {
-    if (!msg.text || msg.lang !== nativeLang(role) || entry.fixBtn) return;
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'msg-fix-btn'; b.textContent = '✏️'; b.title = t('correctIt');
-    b.addEventListener('click', () => {
-      if (entry.li.querySelector('.msg-fix-edit')) return;
-      const box = document.createElement('div'); box.className = 'msg-fix-edit';
-      const ta = document.createElement('textarea'); ta.rows = 2; ta.maxLength = 500; ta.value = msg.text;
-      const note = document.createElement('input'); note.type = 'text'; note.maxLength = 300; note.placeholder = t('correctNote');
-      const go = document.createElement('button'); go.type = 'button'; go.className = 'btn small primary'; go.textContent = t('correctSend');
-      const no = document.createElement('button'); no.type = 'button'; no.className = 'btn small ghost'; no.textContent = t('exCancel');
-      go.addEventListener('click', () => { const v = ta.value.trim(); if (!v || v === msg.text.trim()) return; socket.timeout(6000).emit('chat:correct', { id: msg.id, original: msg.text, text: v, note: note.value }, (e, r) => { if (!e && r && r.ok) box.remove(); }); });
-      no.addEventListener('click', () => box.remove());
-      const row = document.createElement('div'); row.className = 'mfe-acts'; row.append(go, no);
-      box.append(ta, note, row); entry.li.appendChild(box); ta.focus();
-    });
-    entry.fixBtn = b; entry.meta.appendChild(b);
-  }
-  // A correction arrived (registered with the other chat events, once connected: here, the socket isn't there yet).
-  function receiveCorrection(c) {
-    const entry = messages.get(c.id); if (!entry) return;
-    const old = entry.li.querySelector('.msg-fix'); if (old) old.remove();
-    const box = document.createElement('div'); box.className = 'msg-fix';
-    const line = document.createElement('div'); line.className = 'mf-line';
-    for (const p of diffParts(c.original, c.text)) { const s = document.createElement(p.k === '=' ? 'span' : p.k === '-' ? 'del' : 'ins'); s.textContent = p.s; line.appendChild(s); }
-    const who = document.createElement('span'); who.className = 'mf-who'; who.textContent = t('correctedBy', nameOf(c.by));
-    box.append(who, line);
-    if (c.note) { const n = document.createElement('span'); n.className = 'mf-note'; n.textContent = c.note; box.appendChild(n); }
-    // Mine, corrected: keep it to learn (its meaning: the translation shown, or the note).
-    if (c.by !== role) {
-      const learnIt = document.createElement('button'); learnIt.type = 'button'; learnIt.className = 'btn small'; learnIt.textContent = t('correctLearn');
-      learnIt.addEventListener('click', () => {
-        const tr = entry.li.querySelector('.msg-translation'); const meaning = (tr && tr.textContent) || c.note || '';
-        socket.timeout(6000).emit('learn:add', { w: c.text, m: meaning }, (e, r) => { if (!e && r && r.ok) { learnIt.disabled = true; learnIt.textContent = t('correctLearned'); } else osd(t(r && r.error === 'no_learner' ? 'correctNoLearner' : 'lnNeedMeaning')); });
-      });
-      box.appendChild(learnIt);
-      if (c.by !== role && !chatVisible()) setUnread(unread + 1);
-    }
-    entry.li.appendChild(box);
-    if (c.by !== role) floatMessage(c.by, `✏️ ${c.text}`, false);
-  }
   function receiveChat(msg) {
     const from = msg.role;
     showTyping(from, false);
     const m = addMessage(from, msg, false);
-    if (msg.kind === 'text' || !msg.kind) offerCorrection(m, msg);
     if (msg.id) lastIncomingId = msg.id;
     if (msg.kind === 'voice' || msg.kind === 'photo') {
       floatMessage(from, msg.kind === 'photo' ? `📷 ${t('photoMessage')}` : `🎤 ${t('voiceMessage')}`, false);
@@ -4021,6 +3965,35 @@
     if (chatStick) el.chatScroll.scrollTop = el.chatScroll.scrollHeight;
     setAppHeight();
   }
+  // A tap anywhere outside the chat box leaves the typing layout too (some
+  // phones never say their keyboard went away, and the tabs stayed hidden).
+  document.addEventListener('pointerdown', (e) => {
+    if (!document.body.classList.contains('chat-focus')) return;
+    if (e.target.closest && e.target.closest('.chat-form, .chat-scroll, .emoji-picker, .reply-bar')) return;
+    el.chatInput.blur();
+    clearTimeout(leaveTimer);
+    document.body.classList.remove('chat-focus');
+    setAppHeight();
+  }, true);
+  // Laptops: who's here sits in the top bar, by the modes (it was below
+  // everything, in every mode). Phones keep them
+  // under the picture. The same elements move, so nothing is rewired.
+  (function presenceInTopbar() {
+    const desk = window.matchMedia('(min-width: 821px)');
+    const bar = document.querySelector('.topbar-actions');
+    const items = ['together'].map((id) => document.getElementById(id)).filter(Boolean);
+    if (!bar || !items.length) return;
+    const slot = document.createElement('div'); slot.className = 'topbar-presence';
+    bar.prepend(slot);
+    const anchors = items.map((n) => { const a = document.createComment(`home:${n.id}`); n.parentNode.insertBefore(a, n); return a; });
+    const place = () => {
+      if (desk.matches) items.forEach((n) => slot.appendChild(n));
+      else items.forEach((n, i) => anchors[i].parentNode.insertBefore(n, anchors[i].nextSibling));
+      document.body.classList.toggle('presence-top', desk.matches);
+    };
+    place();
+    if (desk.addEventListener) desk.addEventListener('change', place); else desk.addListener(place);
+  }());
   function leaveChatFocus() {
     clearTimeout(leaveTimer);
     leaveTimer = setTimeout(() => {
@@ -4372,7 +4345,7 @@
   function openSettings() {
     if (audioUI) setTimeout(() => audioUI.open(), 0);
     nameInput.value = (profiles[role] && profiles[role].name) || '';
-    $('openInstall').hidden = temporaryAddress || role !== 'guest' || !Compat || !Compat.installSteps(env) || feat.standalone;
+    $('openInstall').hidden = true; // no "add to home screen" in this edition: the link and its QR code are how people come back
     $('openCheck').href = `check.html?room=${encodeURIComponent(roomId)}&role=${role}&token=${encodeURIComponent(token)}`;
     sheet.hidden = false;
     renderCheck();
@@ -4416,7 +4389,7 @@
   $('setAutoSubs').addEventListener('change', (e) => sendSettings({ autoSubtitles: e.target.checked }));
 
   // ---- Each person's colour (spec 13.2, D-142) ---------------------------------
-  const PALETTE = { pink: '#ff7aa8', lilac: '#b9a2ff', mint: '#5fd8b0', sky: '#6fb8ff', peach: '#ffab7a', lemon: '#f2cf5b', coral: '#ff6f7d', lavender: '#d79bff' };
+  const PALETTE = { pink: '#F4A7B9', lilac: '#B9A0E6', mint: '#5fd8b0', sky: '#6fb8ff', peach: '#ffab7a', lemon: '#f2cf5b', coral: '#ff6f7d', lavender: '#d79bff' };
   function applyColours() {
     const root = document.documentElement.style;
     for (const r of ['host', 'guest']) {
@@ -4687,6 +4660,8 @@
   // --- Add to home screen guide (spec 14.8, 15.5) ------------------------------
   const installSheet = $('installSheet');
   function openInstall() {
+    return; // no "add to home screen" guide in this edition (it only got in the way)
+    // eslint-disable-next-line no-unreachable
     const steps = Compat && Compat.installSteps(env);
     if (!steps) return;
     $('installSteps').textContent = t(`install_${steps}`);
@@ -4706,6 +4681,8 @@
   const temporaryAddress = /\.trycloudflare\.com$/i.test(location.hostname);
   function maybeOfferInstall() {
     if (temporaryAddress) return;
+    if (true) return; // the guide never opens by itself
+    // eslint-disable-next-line no-unreachable
     if (role !== 'guest' || !hasPlayedOnce || env.inApp || feat.standalone || prefs.get('installGuideShown', false)) return;
     if (!Compat || !Compat.installSteps(env)) return;
     clearTimeout(installTimer);

@@ -18,6 +18,9 @@ env:
   TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
   TF_VAR_translate_enabled: ${{ vars.TRANSLATE_ENABLED || 'false' }}
   TF_VAR_transcribe_enabled: ${{ vars.TRANSCRIBE_ENABLED || 'false' }}
+  # A relay for calls (Cloudflare Realtime TURN), from the repository's secrets; empty: none.
+  TF_VAR_cloudflare_turn_key_id: ${{ secrets.CLOUDFLARE_TURN_KEY_ID }}
+  TF_VAR_cloudflare_turn_api_token: ${{ secrets.CLOUDFLARE_TURN_API_TOKEN }}
 
 jobs:
   deploy:

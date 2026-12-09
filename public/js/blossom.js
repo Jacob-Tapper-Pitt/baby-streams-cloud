@@ -20,7 +20,7 @@
     img.src = 'img/plum-tree.png';
     img.alt = '';
     img.decoding = 'async';
-    img.width = 542; img.height = 564;
+    img.width = 1000; img.height = 1000;
     img.className = 'blossom-tree';
     pic.append(src, img);
     return pic;

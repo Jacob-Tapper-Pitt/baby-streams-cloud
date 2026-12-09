@@ -490,10 +490,13 @@
     let translatingNow = false;
     // No subtitles at all: make them from the speech (Whisper, D-106).
     let transcribingNow = false;
+    // What this server can do (Amazon Transcribe is optional: AWS's paid plan).
+    let caps = {};
+    fetch('/api/health').then((r) => r.json()).then((h) => { caps = (h && h.features) || {}; renderTranscribe(); const os = $('osBlock'); if (os && caps.subtitlesOnline === false) os.hidden = true; }).catch(() => {});
     function renderTranscribe() {
       const btn = $('subsTranscribe');
       if (!btn) return;
-      btn.hidden = tracks.length > 0 || transcribingNow || !videoId;
+      btn.hidden = caps.transcribe === false || tracks.length > 0 || transcribingNow || !videoId;
       btn.textContent = t('subsTranscribe');
       btn.onclick = async () => {
         transcribingNow = true; renderTranscribe(); msg(t('subsTranscribeQueued'));

@@ -58,4 +58,6 @@
     forget() { tokens = null; save(null); },
   };
   root.BSAuth = BSAuth;
+  // No "add to home screen": the link (and its QR code) is how people come back.
+  if (root.addEventListener) root.addEventListener('beforeinstallprompt', (e) => e.preventDefault());
 }(typeof window !== 'undefined' ? window : globalThis));
