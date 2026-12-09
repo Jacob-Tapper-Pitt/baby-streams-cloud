@@ -13,3 +13,4 @@ infra/**/.build/
 infra/**/*.tfstate*
 infra/**/dev.tfvars
 .terraform.lock.hcl
+*:Zone.Identifier

@@ -12,9 +12,9 @@ variable "region" { type = string }
 variable "vpc_id" { type = string }
 variable "vpc_cidr" { type = string }
 variable "subnet_ids" { type = list(string) }
-variable "alb_listener_arn" {
+variable "alb_arn" {
   type        = string
-  description = "integrationTarget: the ALB listener requests are sent to (VPC link v2)"
+  description = "integrationTarget: the ALB itself (API Gateway refuses a listener ARN here); the port in the uri picks its listener"
 }
 variable "alb_dns_name" { type = string }
 variable "origin_secret" {
@@ -122,10 +122,10 @@ locals {
       "x-amazon-apigateway-integration" = {
         type                = "http_proxy"
         httpMethod          = "ANY"
-        uri                 = "http://${var.alb_dns_name}${replace(r.path, "{proxy+}", "{proxy}")}"
+        uri                 = "http://${var.alb_dns_name}:80${replace(r.path, "{proxy+}", "{proxy}")}"
         connectionType      = "VPC_LINK"
         connectionId        = aws_apigatewayv2_vpc_link.this.id
-        integrationTarget   = var.alb_listener_arn
+        integrationTarget   = var.alb_arn
         passthroughBehavior = "when_no_match"
         timeoutInMillis     = 29000
         requestParameters = merge(

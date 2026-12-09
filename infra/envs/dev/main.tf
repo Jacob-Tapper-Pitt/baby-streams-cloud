@@ -85,7 +85,7 @@ module "api" {
   vpc_id              = module.network.vpc_id
   vpc_cidr            = module.network.vpc_cidr
   subnet_ids          = module.network.private_subnet_ids
-  alb_listener_arn    = module.alb.listener_arn
+  alb_arn             = module.alb.arn
   alb_dns_name        = module.alb.dns_name
   origin_secret       = random_password.origin_verify.result
   user_pool_arn       = module.auth.user_pool_arn
