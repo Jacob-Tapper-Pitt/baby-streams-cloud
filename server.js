@@ -160,7 +160,7 @@ const handle = createApp({
   localGateway: process.env.LOCAL_GATEWAY === '1', llmUrl: process.env.LLM_URL || '', originSecret: process.env.ORIGIN_VERIFY_SECRET || '', // the local stack: API Gateway's part for the llm-proxy
   localMedia: process.env.MEDIA_LOCAL === '1', // the local stack: /media/* checked and served here (CloudFront's job in AWS)
   getRealtime: () => realtime,
-  publicOrigin, playerUrl,
+  publicOrigin, playerUrl, publicOriginConfigured: !!PUBLIC_ORIGIN,
   publicDir: PUBLIC_DIR,
   hlsDist: path.join(__dirname, 'node_modules', 'hls.js', 'dist'),
   onGuestLinkReset: () => {},

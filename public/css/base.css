@@ -1,35 +1,32 @@
 /* Baby Streams Cloud: shared tokens and base components.
 
-   The cinema at night, from the same airmail world as the start page:
-     night       #16152A  page            dusk        #1F1E37  surfaces
-     dusk-raised #29284A  raised/hover    dusk-line   #3B3A61  hairlines
-     paper       #F2F4F8  text            mist        #B3B8D6  secondary text
-     lamp        #E9A93A  the one accent (a projector's warm light)
-     the two people: airmail red #F08A8A (host), airmail blue #8FA8F2 (guest)
-   Type: the platform's system face with proper CJK fallbacks. No external
-   fonts, icons or CDNs: everything must load from mainland China exactly as
-   it does anywhere else. */
+   Night plum, from the same world as the start page's plum blossom tree:
+     night #1F1226 page · wine #2D1A33 surfaces · #3A2342 raised · #4C2D52 lines
+     text #F7E9EF · #CDB3C6 secondary · rose #E57A97 the accent · lilac #B9A0E6
+     the two people: rose #F4A7B9 (host), lilac #B9A0E6 (guest)
+   The platform's own fonts, with proper CJK fallbacks; nothing loaded from
+   elsewhere (every page must load from mainland China as it does anywhere). */
 
 :root {
-  --bg: #16152A;
-  --surface: #1F1E37;
-  --surface-2: #29284A;
-  --surface-3: #312F55;
-  --line: #3B3A61;
-  --line-soft: rgba(160, 175, 230, 0.14);
-  --text: #F2F4F8;
-  --text-2: #B3B8D6;
-  --text-3: #8489AD;
-  --accent: #E9A93A;
-  --accent-hi: #F2BE5E;
-  --accent-ink: #241703;
-  --accent-wash: rgba(233, 169, 58, 0.16);
-  --lilac: #8FA8F2;
-  --lilac-wash: rgba(143, 168, 242, 0.16);
+  --bg: #1F1226;
+  --surface: #2D1A33;
+  --surface-2: #3A2342;
+  --surface-3: #45294D;
+  --line: #4C2D52;
+  --line-soft: rgba(244, 167, 185, 0.12);
+  --text: #F7E9EF;
+  --text-2: #CDB3C6;
+  --text-3: #9C8399;
+  --accent: #E57A97;
+  --accent-hi: #F4A7B9;
+  --accent-ink: #2A0F1E;
+  --accent-wash: rgba(229, 122, 151, 0.16);
+  --lilac: #B9A0E6;
+  --lilac-wash: rgba(185, 160, 230, 0.16);
   --good: #4ECDA0;
   --warn: #F2B84A;
   --danger: #F07070;
-  --stage: #0B0B16;
+  --stage: #140B19;
 
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Helvetica Neue", Arial, sans-serif;
 
@@ -99,7 +96,7 @@ img, svg, video { display: block; }
 .brand-mark {
   width: 20px; height: 20px;
   fill: var(--accent);
-  filter: drop-shadow(0 0 8px rgba(233, 169, 58, 0.6));
+  filter: drop-shadow(0 0 8px rgba(229, 122, 151, 0.6));
 }
 
 .pill-btn {
@@ -117,8 +114,8 @@ img, svg, video { display: block; }
 }
 .pill-btn .i { width: 17px; height: 17px; }
 .pill-btn:hover { background: var(--surface-2); }
-.pill-btn.accent { background: var(--accent-wash); border-color: rgba(233, 169, 58, 0.35); color: var(--accent-hi); }
-.pill-btn.accent:hover { background: rgba(233, 169, 58, 0.22); }
+.pill-btn.accent { background: var(--accent-wash); border-color: rgba(229, 122, 151, 0.35); color: var(--accent-hi); }
+.pill-btn.accent:hover { background: rgba(229, 122, 151, 0.22); }
 
 .btn {
   display: inline-flex;

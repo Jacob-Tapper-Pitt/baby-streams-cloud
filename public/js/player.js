@@ -3439,6 +3439,630 @@
   const libSource = 'library'; // (the laptop version also searched YouTube here)
   el.libSearch.addEventListener('keydown', (e) => { if (e.key === 'Escape' && el.libSearch.value) { e.preventDefault(); el.libSearch.value = ''; el.libSearch.dispatchEvent(new Event('input')); } });
 
+  function renderLibrary() {
+    if (libSource === 'youtube') return; // the YouTube results are showing
+    const data = libraryData;
+    if (!data) return;
+    const q = el.libSearch.value.trim().toLowerCase();
+    const match = (it) => !q || it.title.toLowerCase().includes(q) || (it.series && it.series.title && it.series.title.toLowerCase().includes(q));
+    const byId = new Map(data.items.map((it) => [it.id, it]));
+    // Continue watching: only titles this viewer may see.
+    const cont = q ? [] : data.continueWatching.filter((c) => byId.has(c.id)).slice(0, 6);
+    el.libContinue.innerHTML = '';
+    for (const c of cont) el.libContinue.appendChild(libItem(byId.get(c.id), { progress: c }));
+    el.libContinueBlock.hidden = cont.length === 0;
+
+    // Newest first; episodes of one show stay together in order.
+    const items = data.items.filter(match).slice().sort((a, b) => {
+      const sa = a.series ? a.series.title : null;
+      const sb = b.series ? b.series.title : null;
+      if (sa && sa === sb) return (a.series.episodeNumber || 0) - (b.series.episodeNumber || 0);
+      return (b.addedAt || 0) - (a.addedAt || 0) || a.title.localeCompare(b.title);
+    });
+    // A show is one entry ("3 episodes"); its page lists the episodes. It
+    // opens on the next one to watch.
+    el.libList.innerHTML = '';
+    const shows = new Map();
+    const rows = [];
+    for (const it of items) {
+      const key = it.series && it.series.title;
+      if (!key) { rows.push(it); continue; }
+      if (!shows.has(key)) { const row = { ...it, title: key, showCount: 0, episodes: [] }; shows.set(key, row); rows.push(row); }
+      const row = shows.get(key);
+      row.showCount++;
+      row.episodes.push(it);
+    }
+    const progress = new Map(data.continueWatching.map((c) => [c.id, c]));
+    for (const row of shows.values()) {
+      const next = row.episodes.find((e) => progress.has(e.id)) || row.episodes[0];
+      row.id = next.id;
+      row.series = { title: row.title, label: t('episodeCount', row.showCount) };
+    }
+    // Sections, like a streaming app's home: Recently added, Shows, Films,
+    // Links, Prepared videos. A search, or the guest's "watched together"
+    // view, is one plain list.
+    const section = (title, list) => {
+      if (!list.length) return;
+      if (title) { const h = document.createElement('h3'); h.className = 'panel-h lib-sec-h'; h.textContent = title; el.libList.appendChild(h); }
+      const ol = document.createElement('ol');
+      ol.className = 'lib-list';
+      for (const it of list.slice(0, 200)) ol.appendChild(libItem(it));
+      el.libList.appendChild(ol);
+    };
+    const sectioned = data.full && !q && rows.length > 6;
+    if (!sectioned) section(null, rows);
+    else {
+      const weekAgo = Date.now() - 14 * 24 * 3600 * 1000;
+      const recent = rows.filter((r) => r.addedAt && r.addedAt > weekAgo).sort((a, b) => b.addedAt - a.addedAt).slice(0, 6);
+      section(t('libRecent'), recent);
+      section(t('libShows'), rows.filter((r) => r.showCount));
+      section(t('libFilms'), rows.filter((r) => !r.showCount && r.kind === 'library'));
+      section(t('libLinks'), rows.filter((r) => r.kind === 'link'));
+      section(t('libPrepared'), rows.filter((r) => !r.showCount && r.kind === 'video'));
+    }
+    el.libAllHeading.hidden = sectioned;
+    el.libAllHeading.textContent = data.full ? (q ? t('libResults') : t('libAll')) : t('libWatchedTogether');
+    el.libAllBlock.hidden = items.length === 0;
+    let state = '';
+    if (data.libraryOnline === false && data.full) state = t('libOffline');
+    if (!items.length) state = q ? t('libNoMatch') : (data.full ? (state || t('libEmpty')) : t('libGuestEmpty'));
+    el.libState.textContent = state;
+    el.libState.hidden = !state;
+  }
+  el.libSearch.addEventListener('input', renderLibrary);
+
+  function addToWatchlist(titleKey) {
+    if (!socket || !socket.connected) return osd(t('reconnecting'));
+    socket.timeout(6000).emit('watchlist:add', { titleKey }, (err, res) => {
+      if (err || !res || !res.ok) return osd(t('couldNotAdd'));
+      osd(t(res.duplicate ? 'alreadyListed' : 'requested'));
+    });
+  }
+
+  function renderWatchlist() {
+    el.watchList.innerHTML = '';
+    el.watchEmpty.hidden = watchItems.length > 0;
+    watchItems.forEach((w, i) => {
+      const li = document.createElement('li');
+      li.className = `watch-item by-${w.addedBy}`;
+      li.innerHTML = '<span class="watch-text"><span class="watch-title"></span><span class="watch-by"></span></span><span class="watch-actions"></span>';
+      li.querySelector('.watch-title').textContent = w.title || w.note || '—';
+      const by = w.addedBy === 'guest' ? t('requestedBy', nameOf('guest')) : t('addedBy', nameOf('host'));
+      li.querySelector('.watch-by').textContent = w.title && w.note ? `${by} — ${w.note}` : by;
+      const actions = li.querySelector('.watch-actions');
+      const btn = (icon, label, fn, cls = '') => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `icon-btn small ${cls}`;
+        b.setAttribute('aria-label', label);
+        b.title = label;
+        b.innerHTML = `<svg class="i"><use href="#${icon}"/></svg>`;
+        b.addEventListener('click', fn);
+        actions.appendChild(b);
+        return b;
+      };
+      const send = (ev, msg) => socket && socket.connected && socket.timeout(6000).emit(ev, msg, () => {});
+      if (role === 'host') {
+        if (w.titleKey && !w.missing) btn('i-play', t('playNow'), () => requestTitle(w.titleKey, { resume: true }), 'accent');
+        if (i > 0) btn('i-up', t('moveUp'), () => send('watchlist:move', { id: w.id, dir: -1 }));
+        if (i < watchItems.length - 1) btn('i-down', t('moveDown'), () => send('watchlist:move', { id: w.id, dir: 1 }));
+      }
+      if (role === 'host' || w.addedBy === role) btn('i-close', t('remove'), () => send('watchlist:remove', { id: w.id }));
+      el.watchList.appendChild(li);
+    });
+    // A new request while looking elsewhere: badge on the tab.
+    const unseen = watchItems.length - seenWatchCount;
+    if (el.nextPanel.hidden && unseen > 0 && joinedOnce) { el.tabNextBadge.textContent = String(unseen); el.tabNextBadge.hidden = false; }
+    if (!el.nextPanel.hidden) seenWatchCount = watchItems.length;
+    if (seenWatchCount > watchItems.length) seenWatchCount = watchItems.length;
+  }
+  el.requestForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const note = el.requestInput.value.trim();
+    if (!note || !socket || !socket.connected) return;
+    socket.timeout(6000).emit('watchlist:add', { note }, (err, res) => {
+      if (err || !res || !res.ok) return osd(t('couldNotAdd'));
+      el.requestInput.value = '';
+    });
+  });
+
+  // --- Next episode countdown (spec 13.5): 10 s for both, host can cancel ---
+  let upNext = null; // { timer, tick, titleKey }
+  function startUpNext(next) {
+    cancelUpNext(false);
+    const until = Date.now() + 10000;
+    upNext = { titleKey: next.videoId, until };
+    if (socket && socket.connected) socket.emit('upnext', { state: 'start', titleKey: next.videoId, title: next.title, seconds: 10 });
+    renderUpNext(next.title);
+    upNext.timer = setTimeout(() => { const k = upNext && upNext.titleKey; cancelUpNext(false); if (k) requestTitle(k, { resume: false, startNow: true }); }, 10000);
+  }
+  function showUpNext(m) {
+    if (!m || m.state !== 'start') { cancelUpNext(false); return; }
+    cancelUpNext(false);
+    upNext = { titleKey: m.titleKey, until: Date.now() + (Math.min(15, Math.max(1, Number(m.seconds) || 10)) * 1000) };
+    renderUpNext(typeof m.title === 'string' ? m.title.slice(0, 120) : '');
+  }
+  function renderUpNext(title) {
+    el.upnextTitle.textContent = title || '';
+    el.upnext.hidden = false;
+    const tick = () => {
+      if (!upNext) return;
+      const left = Math.max(0, Math.ceil((upNext.until - Date.now()) / 1000));
+      el.upnextText.textContent = t('upnextIn', left);
+      if (left <= 0 && role === 'guest') cancelUpNext(false);
+    };
+    tick();
+    upNext.tick = setInterval(tick, 250);
+  }
+  function cancelUpNext(announce) {
+    if (!upNext) return;
+    clearTimeout(upNext.timer);
+    clearInterval(upNext.tick);
+    upNext = null;
+    el.upnext.hidden = true;
+    if (announce && role === 'host') {
+      if (socket && socket.connected) socket.emit('upnext', { state: 'cancel' });
+      osd(t('upnextCancelled'));
+    }
+  }
+  $('upnextCancel').addEventListener('click', () => cancelUpNext(true));
+  $('upnextNow').addEventListener('click', () => { const k = upNext && upNext.titleKey; cancelUpNext(false); if (k) requestTitle(k, { resume: false, startNow: true }); });
+
+  function updateOverlayMode() {
+    const on = overlayMode();
+    document.body.classList.toggle('overlay-mode', on);
+    if (on && el.chatHome.parentElement !== el.drawerSlot) {
+      el.drawerSlot.appendChild(el.chatHome);
+    } else if (!on && el.chatHome.parentElement !== el.chatPanel) {
+      el.chatPanel.appendChild(el.chatHome);
+      el.drawer.hidden = true;
+      el.player.classList.remove('drawer-open');
+    }
+    useIcon(el.fs, isFullscreen() ? 'i-fs-exit' : 'i-fs');
+    setLabel(el.fs, isFullscreen() ? 'exitFullscreen' : 'fullscreen');
+  }
+  if (landscapeQuery.addEventListener) landscapeQuery.addEventListener('change', updateOverlayMode);
+  else if (landscapeQuery.addListener) landscapeQuery.addListener(updateOverlayMode);
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+  function onFsChange() {
+    if (!isFullscreen() && screen.orientation && screen.orientation.unlock) {
+      try { screen.orientation.unlock(); } catch { /* not supported */ }
+    }
+    updateOverlayMode();
+  }
+
+  function toggleDrawer(force) {
+    const open = typeof force === 'boolean' ? force : el.drawer.hidden;
+    el.drawer.hidden = !open;
+    el.player.classList.toggle('drawer-open', open);
+    if (open) {
+      setUnread(0);
+      el.chatScroll.scrollTop = el.chatScroll.scrollHeight;
+      showControls();
+    }
+  }
+  el.chatToggle.addEventListener('click', () => toggleDrawer());
+  el.drawerClose.addEventListener('click', () => toggleDrawer(false));
+
+  async function toggleFullscreen() {
+    if (isFullscreen()) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      return;
+    }
+    const p = el.player;
+    if (p.requestFullscreen) {
+      try {
+        await p.requestFullscreen({ navigationUI: 'hide' });
+        if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+      } catch { /* refused */ }
+    } else if (p.webkitRequestFullscreen) {
+      p.webkitRequestFullscreen();
+    } else if (vid.webkitEnterFullscreen) {
+      vid.webkitEnterFullscreen(); // iPhone: only the native player can go full screen
+    }
+  }
+
+  function setTheater(on) {
+    el.watch.classList.toggle('theater', on);
+    prefs.set('theater', on);
+    useIcon(el.theater, on ? 'i-theater-exit' : 'i-theater');
+    setLabel(el.theater, on ? 'exitTheater' : 'theater');
+  }
+
+  // ===========================================================================
+  // Controls: visibility, buttons, timeline, keyboard, gestures
+  // ===========================================================================
+
+  let idleTimer = null;
+  const menusOpen = () => !el.menu.hidden || !el.picker.hidden || !el.drawer.hidden;
+  function showControls() {
+    el.player.classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(maybeHideControls, 2800);
+  }
+  function maybeHideControls() {
+    // Keyboard focus keeps the controls up (for keyboard users); a mouse
+    // click leaves focus on the button too, which used to keep them on
+    // screen forever in full screen (reported).
+    const kbFocus = el.controls.querySelector(':focus-visible');
+    if (vid.paused || dragging || menusOpen() || blocked || !loaded
+        || el.controls.matches(':hover') || kbFocus) {
+      idleTimer = setTimeout(maybeHideControls, 1500);
+      return;
+    }
+    el.player.classList.add('idle');
+  }
+  function hideControlsNow() {
+    if (vid.paused || menusOpen()) return;
+    clearTimeout(idleTimer);
+    el.player.classList.add('idle');
+  }
+  el.player.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') showControls(); });
+  el.player.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !vid.paused && !menusOpen()) hideControlsNow(); });
+  el.controls.addEventListener('focusin', showControls);
+  // A mouse click shouldn't leave focus parked on a control button.
+  el.controls.addEventListener('pointerup', (e) => {
+    const b = e.target.closest('button');
+    if (b && e.pointerType === 'mouse') setTimeout(() => { if (document.activeElement === b) b.blur(); }, 0);
+  });
+  document.addEventListener('fullscreenchange', showControls);
+  document.addEventListener('webkitfullscreenchange', showControls);
+
+  function closeMenus() {
+    el.menu.hidden = true;
+    el.picker.hidden = true;
+    el.cc.setAttribute('aria-expanded', 'false');
+  }
+
+  el.play.addEventListener('click', togglePlay);
+  el.back10.addEventListener('click', () => skip(-10));
+  el.fwd10.addEventListener('click', () => skip(10));
+  el.next.addEventListener('click', () => { const n = nextEpisode(); if (n) requestEpisode(n.videoId); });
+  $('nextEpBtn').addEventListener('click', () => { const n = nextEpisode(); if (n) requestEpisode(n.videoId); });
+  $('prevEpBtn').addEventListener('click', () => { const p = prevEpisode(); if (p) requestEpisode(p.videoId); });
+  $('stopNowBtn').addEventListener('click', () => { if (share) stopShare(); else if (currentVideo) requestTitle(null); });
+  el.mute.addEventListener('click', () => {
+    // An automatic (browser-forced) mute: this click turns the sound on.
+    vid.muted = autoMuted ? false : !vid.muted;
+    if (!vid.muted && vid.volume === 0) vid.volume = 0.6;
+    sessionMuted = vid.muted;
+    autoMuted = false;
+    el.unmute.hidden = true;
+    renderVolume();
+  });
+  el.vol.addEventListener('input', () => {
+    vid.volume = Number(el.vol.value);
+    vid.muted = vid.volume === 0;
+    sessionMuted = vid.muted;
+    autoMuted = false;
+    prefs.set('volume', vid.volume);
+  });
+  el.unmute.addEventListener('click', (e) => { e.stopPropagation(); unmuteFromGesture(); });
+  el.start.addEventListener('click', () => {
+    vid.muted = sessionMuted;
+    if (role === 'host') hostRealign = true;
+    setBlocked(false);
+    playLocal({ gesture: true });
+    if (role === 'guest') setTimeout(guestTick, 50);
+  });
+  el.syncChip.addEventListener('click', () => { if (el.syncChip.dataset.kind === 'action') setHeld(false); });
+  el.cc.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeMenus();
+    if (subs) subs.open();
+  });
+  el.react.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = el.picker.hidden;
+    closeMenus();
+    el.picker.hidden = !open;
+  });
+  el.picker.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-react]');
+    if (!b) return;
+    sendReaction(b.dataset.react);
+    el.picker.hidden = true;
+  });
+  el.quickReact.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-react]');
+    if (b) sendReaction(b.dataset.react);
+  });
+  el.theater.addEventListener('click', () => setTheater(!el.watch.classList.contains('theater')));
+  el.fs.addEventListener('click', toggleFullscreen);
+  document.addEventListener('click', (e) => {
+    if (!el.menu.hidden && !el.menu.contains(e.target)) closeMenus();
+    if (!el.picker.hidden && !el.picker.contains(e.target) && e.target !== el.react) el.picker.hidden = true;
+  });
+  el.guestControl.addEventListener('change', () => {
+    if (role !== 'host' || !socket || !socket.connected) return;
+    socket.timeout(6000).emit('settings', { guestControl: el.guestControl.checked }, (err, res) => {
+      if (!err && res && res.ok) { settings = res.settings; applySettings(); }
+      else el.guestControl.checked = !!settings.guestControl;
+    });
+  });
+
+  // Timeline: drag previews; the seek is committed once, on release, so a
+  // scrub doesn't fire dozens of seeks across the network.
+  function fractionAt(clientX) {
+    const r = el.timeline.getBoundingClientRect();
+    return clamp((clientX - r.left) / r.width, 0, 1);
+  }
+  function showTip(f) {
+    const d = vid.duration;
+    if (!Number.isFinite(d)) return;
+    el.tlTip.textContent = fmtTime(f * d);
+    const r = el.timeline.getBoundingClientRect();
+    const half = el.tlTip.offsetWidth / 2;
+    el.tlTip.style.left = `${clamp(f * r.width, half, r.width - half)}px`;
+  }
+  el.timeline.addEventListener('pointerdown', (e) => {
+    if (!canControl() || !loaded || e.button > 0) return;
+    e.preventDefault();
+    el.timeline.setPointerCapture(e.pointerId);
+    dragging = true;
+    dragFraction = fractionAt(e.clientX);
+    el.timeline.classList.add('dragging');
+    showTip(dragFraction);
+    renderTime();
+    showControls();
+  });
+  el.timeline.addEventListener('pointermove', (e) => {
+    const f = fractionAt(e.clientX);
+    if (dragging) { dragFraction = f; renderTime(); }
+    showTip(f);
+  });
+  function endDrag(commit) {
+    if (!dragging) return;
+    dragging = false;
+    el.timeline.classList.remove('dragging');
+    if (commit && Number.isFinite(vid.duration)) userAct('seek', toCanonical(dragFraction * vid.duration));
+    renderTime();
+  }
+  el.timeline.addEventListener('pointerup', () => endDrag(true));
+  el.timeline.addEventListener('pointercancel', () => endDrag(false));
+  el.timeline.addEventListener('keydown', (e) => {
+    if (!canControl()) return;
+    const step = { ArrowLeft: -5, ArrowRight: 5, PageDown: -60, PageUp: 60 }[e.key];
+    if (step) { e.preventDefault(); e.stopPropagation(); skip(step); }
+    if (e.key === 'Home') { e.preventDefault(); userAct('seek', toCanonical(0)); }
+    if (e.key === 'End' && Number.isFinite(vid.duration)) { e.preventDefault(); userAct('seek', durationCanonical() - 1); }
+  });
+
+  // Video surface: mouse click toggles play, double-click full screen.
+  // Touch: tap shows/hides the controls; double-tap the left or right
+  // third skips 10s (when you're allowed to control playback).
+  let clickTimer = null;
+  let lastTap = { at: 0, side: null, hid: false };
+  el.gesture.addEventListener('pointerup', (e) => {
+    if (menusOpen()) { closeMenus(); if (!el.drawer.hidden && overlayMode()) toggleDrawer(false); return; }
+    if (blocked) return;
+    if (e.pointerType === 'mouse') {
+      if (e.button !== 0) return;
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(togglePlay, 220);
+      return;
+    }
+    const r = el.gesture.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const side = x < 0.35 ? 'left' : x > 0.65 ? 'right' : 'center';
+    const now = performance.now();
+    if (side !== 'center' && side === lastTap.side && now - lastTap.at < 320 && canControl()) {
+      skip(side === 'left' ? -10 : 10);
+      ripple(side);
+      if (lastTap.hid) showControls();
+      lastTap = { at: now, side, hid: false };
+      return;
+    }
+    const wasIdle = el.player.classList.contains('idle');
+    if (wasIdle) showControls(); else hideControlsNow();
+    lastTap = { at: now, side, hid: !wasIdle };
+  });
+  el.gesture.addEventListener('dblclick', (e) => {
+    clearTimeout(clickTimer);
+    e.preventDefault();
+    toggleFullscreen();
+  });
+
+  function ripple(side) {
+    const node = side === 'left' ? el.rippleL : el.rippleR;
+    node.classList.add('show');
+    clearTimeout(node._t);
+    node._t = setTimeout(() => node.classList.remove('show'), 350);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) {
+      if (e.key === 'Escape') e.target.blur();
+      return;
+    }
+    if (!loaded) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const handled = {
+      ' ': togglePlay, k: togglePlay,
+      j: () => skip(-10), l: () => skip(10),
+      ArrowLeft: () => skip(-5), ArrowRight: () => skip(5),
+      f: toggleFullscreen, m: () => el.mute.click(),
+      t: () => setTheater(!el.watch.classList.contains('theater')),
+      c: () => { if (!el.cc.hidden) el.cc.click(); },
+      ArrowUp: () => { vid.muted = false; vid.volume = clamp(vid.volume + 0.1, 0, 1); prefs.set('volume', vid.volume); },
+      ArrowDown: () => { vid.volume = clamp(vid.volume - 0.1, 0, 1); prefs.set('volume', vid.volume); },
+      '/': () => { if (overlayMode()) toggleDrawer(true); else selectTab('chat'); el.chatInput.focus(); },
+      i: () => setStats(statsBox.hidden),
+      Escape: () => { closeMenus(); if (subs && subs.isOpen()) subs.close(); if (overlayMode()) toggleDrawer(false); },
+    }[k];
+    if (!handled) return;
+    if (e.target.closest && e.target.closest('button') && (k === ' ' || k === 'Enter')) return; // let buttons be buttons
+    e.preventDefault();
+    handled();
+    showControls();
+  });
+
+  // Lock screen / headset / media keys.
+  if ('mediaSession' in navigator) {
+    const ms = navigator.mediaSession;
+    const set = (a, fn) => { try { ms.setActionHandler(a, fn); } catch { /* unsupported action */ } };
+    set('play', () => userAct('play'));
+    set('pause', () => userAct('pause'));
+    set('seekbackward', (d) => skip(-((d && d.seekOffset) || 10)));
+    set('seekforward', (d) => skip((d && d.seekOffset) || 10));
+    set('seekto', (d) => { if (d && Number.isFinite(d.seekTime)) userAct('seek', toCanonical(d.seekTime)); });
+  }
+
+  // Keep a phone's screen on while watching.
+  let wakeLock = null;
+  async function acquireWakeLock() {
+    if (!('wakeLock' in navigator) || wakeLock || document.hidden) return;
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } catch { wakeLock = null; }
+  }
+  function releaseWakeLock() {
+    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  }
+
+  // Back from the background (reported: after a minimised phone came back
+  // to a new episode it buffered forever) (D-129). Phones silently drop the
+  // connection or stall loads while minimised, so on return: (1) test the
+  // connection now, reconnecting at once if it doesn't answer (the join
+  // brings the room's current title and position); (2) a few seconds later,
+  // if the film should be playing but isn't moving, reload it where the room is.
+  let hiddenAt = 0;
+  function resumeCheck() {
+    if (!socket) return;
+    const started = performance.now();
+    if (!socket.connected) { socket.connect(); return; }
+    socket.timeout(3000).emit('time', Date.now(), (err) => {
+      if (err) { socket.disconnect(); setTimeout(() => socket.connect(), 100); return; } // dead: reconnect now
+      setTimeout(() => {
+        if (document.hidden || role !== 'guest' || !shared || !shared.playing || held || blocked || isScreen()) return;
+        const t0 = vid.currentTime;
+        setTimeout(() => {
+          if (document.hidden || !shared || !shared.playing || held) return;
+          if (Math.abs(vid.currentTime - t0) < 0.05 || !loaded || vid.readyState < 2) reloadAtRoom('resume');
+        }, 1500);
+      }, Math.max(0, 2500 - (performance.now() - started)));
+    });
+  }
+  // The current title, freshly loaded at the room's position.
+  let lastReloadAt = 0; let reloadsInARow = 0;
+  function reloadAtRoom(why) {
+    if (!currentVideo || currentVideo.pending) return;
+    const now = performance.now();
+    reloadsInARow = now - lastReloadAt < 30000 ? reloadsInARow + 1 : 1;
+    lastReloadAt = now;
+    // Reloading twice didn't help: start over with a fresh connection and join.
+    if (reloadsInARow > 2 && socket) { reloadsInARow = 0; socket.disconnect(); setTimeout(() => socket.connect(), 100); return; }
+    destroyHls();
+    loadVariant(pickVariant(null), role === 'host' ? hostExpected() : sharedExpected() + (shared && shared.playing ? follow.seekCost : 0));
+    console.info(`[resume] reloaded (${why})`);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = performance.now(); return; }
+    pingBurst(3);
+    if (!vid.paused) acquireWakeLock();
+    if (hiddenAt && performance.now() - hiddenAt > 3000) resumeCheck();
+    hiddenAt = 0;
+    guestTick();
+    if (chatVisible()) setUnread(0);
+  });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) resumeCheck(); }); // back from the page cache
+
+  // iOS: keep the layout matched to the visible area when the keyboard opens.
+  // The layout follows the visible area, every frame (iOS shrinks and pans
+  // it as the keyboard comes up) (D-127).
+  let pinRaf = 0;
+  function setAppHeight() {
+    cancelAnimationFrame(pinRaf);
+    pinRaf = requestAnimationFrame(() => {
+      const vv = window.visualViewport;
+      const root = document.documentElement.style;
+      root.setProperty('--app-h', `${Math.round(vv ? vv.height : window.innerHeight)}px`);
+      root.setProperty('--vv-top', `${Math.round(vv ? vv.offsetTop : 0)}px`);
+      const h = vv ? vv.height : window.innerHeight;
+      fullH = Math.max(fullH, h);
+      if (document.body.classList.contains('chat-focus')) {
+        if (chatStick) el.chatScroll.scrollTop = el.chatScroll.scrollHeight;
+        // The keyboard came up, then went away with the box still focused
+        // (Android's Back button): leave the chat layout too.
+        if (h < fullH * 0.8) kbSeen = true;
+        else if (kbSeen && h > fullH * 0.92) { kbSeen = false; el.chatInput.blur(); }
+      }
+    });
+  }
+  // Typing in chat on a phone (reported: janky). The rearrangement happens
+  // the moment the box is tapped, with no animation of its own, so the
+  // keyboard's slide is the only motion: details, tabs and quick reactions
+  // step aside, the call shrinks to its one line, the film stays on top and
+  // the chat fills the rest, newest message above the box. Sending keeps the
+  // keyboard up (D-127).
+  const phoneLayout = window.matchMedia('(max-width: 820px) and (pointer: coarse)');
+  let chatStick = true;
+  let fullH = 0; let kbSeen = false;
+  window.addEventListener('orientationchange', () => { fullH = 0; });
+  let leaveTimer = 0;
+  el.chatScroll.addEventListener('scroll', () => { chatStick = el.chatScroll.scrollHeight - el.chatScroll.scrollTop - el.chatScroll.clientHeight < 40; }, { passive: true });
+  function enterChatFocus() {
+    clearTimeout(leaveTimer);
+    if (!phoneLayout.matches || document.body.classList.contains('chat-focus')) return;
+    chatStick = el.chatScroll.scrollHeight - el.chatScroll.scrollTop - el.chatScroll.clientHeight < 40;
+    kbSeen = false;
+    document.body.classList.add('chat-focus');
+    if (chatStick) el.chatScroll.scrollTop = el.chatScroll.scrollHeight;
+    setAppHeight();
+  }
+  function leaveChatFocus() {
+    clearTimeout(leaveTimer);
+    leaveTimer = setTimeout(() => {
+      if (document.activeElement === el.chatInput) return;
+      document.body.classList.remove('chat-focus');
+      setAppHeight();
+    }, 150);
+  }
+  setAppHeight();
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', setAppHeight);
+    window.visualViewport.addEventListener('scroll', setAppHeight);
+  }
+  window.addEventListener('resize', setAppHeight);
+  el.chatInput.addEventListener('focus', enterChatFocus);
+  el.chatInput.addEventListener('blur', leaveChatFocus);
+  // Tapping send (or a reaction) doesn't take the focus, so the keyboard stays.
+  for (const b2 of [el.send]) b2.addEventListener('pointerdown', (e) => { if (document.activeElement === el.chatInput) e.preventDefault(); });
+
+  // WeChat / QQ in-app browsers: video takeover, unreliable full screen,
+  // no "add to home screen". Show exactly how to open the real browser.
+  (function warnInAppBrowser() {
+    if (!env.inApp || prefs.get('dismissedInAppWarning', false)) return;
+    const appName = I18N.lang === 'zh' ? ({ WeChat: '微信', QQ: 'QQ' }[env.browserName] || env.browserName) : env.browserName;
+    el.bannerText.textContent = t(env.ios ? 'inAppStepsIos' : 'inAppSteps', appName);
+    el.banner.hidden = false;
+    el.bannerClose.addEventListener('click', () => { el.banner.hidden = true; prefs.set('dismissedInAppWarning', true); });
+  }());
+
+  // Invite (host): the guest receives links in WeChat, which often warns
+  // about or blocks unfamiliar domains, so the invite is a message with
+  // Chinese instructions to open it in the phone's browser (spec 6.6).
+  function inviteText() {
+    return `${t('inviteWeChat', guestUrl)}`;
+  }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch { /* fall back */ }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+    return ok;
+  }
   // ---- Invite: link, WeChat text, QR code (reported: "a QR code to send") ----
   const inviteSheet = $('inviteSheet');
   function openInvite() {

@@ -265,7 +265,7 @@ resource "aws_ecs_task_definition" "llm" {
   memory                   = var.llm_memory
   execution_role_arn       = aws_iam_role.execution.arn
   task_role_arn            = aws_iam_role.llm.arn
-  ephemeral_storage { size_in_gib = 60 } # the model weights
+  ephemeral_storage { size_in_gib = 60 } # the model's weights
   runtime_platform {
     operating_system_family = "LINUX"
     cpu_architecture        = "X86_64"

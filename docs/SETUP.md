@@ -136,7 +136,16 @@ state_bucket    = "bs-tfstate-123456789012"
 
 **Keep this folder's `terraform.tfstate` file** (it's how Terraform remembers what the bootstrap made; it's git-ignored, so copy it somewhere safe too).
 
-If it fails with *EntityAlreadyExists* for the OpenID Connect provider, the account already has one for GitHub: tell Claude, it's a one-line change.
+If it fails with *EntityAlreadyExists* for the OpenID Connect provider, the account already has one for GitHub. Adopt it instead of making a new one, then apply again:
+
+```bash
+terraform import -var github_repo=Jacob-Tapper-Pitt/baby-streams-cloud aws_iam_openid_connect_provider.github arn:aws:iam::<your account number>:oidc-provider/token.actions.githubusercontent.com
+terraform apply -var github_repo=Jacob-Tapper-Pitt/baby-streams-cloud
+```
+
+(Never run `terraform destroy` here afterwards: it would delete that shared provider.)
+
+**Newer GitHub accounts** name the repository with numeric ids in the sign-in token (`repo:Jacob-Tapper-Pitt@200233715/baby-streams-cloud@1489091412:…`). If the deploy later fails with *Not authorized to perform sts:AssumeRoleWithWebIdentity*, find the ids in CloudTrail (Part 8) and apply again with `-var github_owner_id=<first id> -var github_repo_id=<second id>`.
 
 ---
 
@@ -250,5 +259,6 @@ Deployed and idle, it costs about **$2 a day** (the core task, the load balancer
 | A service keeps restarting | **ECS → Clusters → bs → Services → (the service) → Tasks**, the stopped task's **Stopped reason** |
 | An upload never becomes ready | **Step Functions → bs-uploads**: the failed execution shows which step and why |
 | Alarms | Your email; **CloudWatch → Alarms** |
+| *Not authorized to perform sts:AssumeRoleWithWebIdentity* (GitHub can't sign in to AWS) | `aws cloudtrail lookup-events --region us-east-1 --lookup-attributes AttributeKey=EventName,AttributeValue=AssumeRoleWithWebIdentity --max-results 3`: the refused event's `userName` is the subject GitHub sent; the deploy role must trust it (Part 3) |
 
 Send Claude what you see there, and what you were doing.

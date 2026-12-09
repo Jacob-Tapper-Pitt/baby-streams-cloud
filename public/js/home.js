@@ -161,7 +161,7 @@
     const now = new Date();
     const fmt = (tz) => new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit', ...(tz ? { timeZone: tz } : {}) }).format(now);
     const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    pm.textContent = here === THEIR_ZONE ? `${fmt()} for both of you` : `${fmt()} here, ${fmt(THEIR_ZONE)} in Beijing`;
+    pm.textContent = here === THEIR_ZONE ? `Both of you\n${fmt()}` : `Here ${fmt()}\nBeijing ${fmt(THEIR_ZONE)}`;
   }
   postmark(); setInterval(postmark, 30000);
 

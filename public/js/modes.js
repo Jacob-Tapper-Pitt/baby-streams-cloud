@@ -14,7 +14,7 @@
     const ctx = canvas.getContext('2d');
     let mode = 'cinema'; let parts = []; let raf = 0; let last = 0; let w = 0; let h = 0; let dpr = 1;
     const COLOURS = { cinema: [255, 143, 187], music: [111, 184, 255], karaoke: [242, 207, 91], play: [124, 224, 181], explore: [95, 208, 216], learn: [180, 156, 245] };
-    const CONFETTI = [[124, 224, 181], [255, 143, 187], [111, 184, 255], [242, 207, 91], [143, 168, 242]]; // Play's mixed pastels
+    const CONFETTI = [[124, 224, 181], [255, 143, 187], [111, 184, 255], [242, 207, 91], [185, 160, 230]]; // Play's mixed pastels
     function size() {
       dpr = Math.min(1.5, window.devicePixelRatio || 1);
       w = window.innerWidth; h = window.innerHeight;

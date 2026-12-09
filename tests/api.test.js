@@ -551,3 +551,12 @@ test('the local stack’s gateway: Explain from a room is forwarded with the roo
   assert.equal(u.json.used, 5); assert.equal(seen[seen.length - 1].tenant, 't2', 'the owner’s own');
   assert.equal((await app.call('GET', '/api/v1/usage', { headers: g })).status, 401, 'usage is the owner’s page');
 });
+
+test('the host’s link uses the configured public address, never the Host the request arrived with (behind the ALB it’s the ALB’s)', async (t) => {
+  const app = await startApp({ extra: (deps) => { deps.publicOriginConfigured = true; deps.publicOrigin = () => 'https://dxyz.cloudfront.net'; } });
+  t.after(app.close);
+  const r = await app.call('GET', '/api/home', { headers: { ...(await app.signIn()), Host: 'internal-bs-internal-1.us-east-1.elb.amazonaws.com', 'X-Forwarded-Proto': 'https' } });
+  assert.equal(r.status, 200);
+  assert.match(r.json.ourRoom.hostUrl, /^https:\/\/dxyz\.cloudfront\.net\/player\.html\?room=/);
+  assert.match(r.json.ourRoom.guestUrl, /^https:\/\/dxyz\.cloudfront\.net\/player\.html\?room=/);
+});
