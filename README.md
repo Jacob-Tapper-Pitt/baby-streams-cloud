@@ -2,6 +2,9 @@
 
 Baby Streams is a website where two people can watch videos together in sync, chat with English and Chinese translation, play games, and learn each other's language.
 
+Repo (public, code and infrastructure as code): https://github.com/Jacob-Tapper-Pitt/baby-streams-cloud
+(Terraform is in `infra/`, deploy workflows are in `.github/workflows/`)
+
 ## Group
 
 Group name: Baby Streams
@@ -23,9 +26,12 @@ flowchart LR
   APIGateway --> ALB
   ALB --> Core[ECS core]
   ALB --> LLM[ECS llm]
+  Core --> Cognito
   Core --> DynamoDB
   Core --> SQS
   Core --> Polly
+  Core --> SecretsManager[Secrets Manager]
+  Core --> CloudWatch
   SQS --> Worker[ECS worker]
   S3 --> EventBridge
   EventBridge --> StepFunctions[Step Functions]
@@ -49,6 +55,8 @@ flowchart LR
 - **EventBridge and Step Functions:** start a video conversion when an upload finishes.
 - **DynamoDB:** stores rooms, the library, and AI usage.
 - **Polly:** reads words out loud in Learn.
+- **Secrets Manager:** stores the app's secret keys.
+- **CloudWatch:** stores the logs and sends alarms.
 
 ## How requests flow
 
